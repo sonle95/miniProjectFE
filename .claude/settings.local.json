@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/ADMIN/Desktop/backend-main/BackToFront/src/main/java/likeUniquloWeb/service/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

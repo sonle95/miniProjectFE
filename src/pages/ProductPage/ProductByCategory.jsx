@@ -7,8 +7,12 @@ import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 
 function ProductByCategory() {
-  const { categoryName } = useParams();
+  const { categoryName: encodedCategoryName } = useParams();
   const navigate = useNavigate();
+
+  // Decode category name from URL
+  const categoryName = encodedCategoryName ? decodeURIComponent(encodedCategoryName) : "";
+
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
 

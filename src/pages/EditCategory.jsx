@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 
-// 💡 Thêm props categoryId, onClose và onSuccess
 function EditCategory({ categoryId, onClose, onSuccess }) {
   const [form, setForm] = useState({
     name: "",
@@ -39,7 +38,6 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
       });
     } catch (error) {
       console.error("Error fetching category for edit:", error);
-      alert("Không thể tải dữ liệu category. Vui lòng thử lại.");
       onClose();
     } finally {
       setLoading(false);
@@ -62,7 +60,7 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
       setShowImagePicker(true);
     } catch (error) {
       console.error("Error fetching available images:", error);
-      alert("Không thể tải danh sách ảnh. Category này có thể chưa có sản phẩm nào.");
+      // Silently fail - no images available
     } finally {
       setLoadingImages(false);
     }
@@ -73,7 +71,6 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
     e.preventDefault();
 
     if (!form.name || !form.description) {
-      alert("Vui lòng nhập đầy đủ thông tin");
       return;
     }
 
@@ -83,38 +80,46 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
         form,
         getAuthHeaders()
       );
-      alert("Cập nhật thành công!");
       if (onSuccess) {
         onSuccess();
       }
     } catch (error) {
       console.error("Error updating category:", error);
-      alert(
-        "Lỗi cập nhật: " + (error.response?.data?.message || "Unknown error")
-      );
+      // Error will be handled by parent component
     }
   };
 
   if (loading) {
     return (
       <div className="p-8 flex justify-center items-center h-48">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600"></div>
-        <span className="ml-3 text-gray-600">Đang tải dữ liệu...</span>
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-1 h-12 bg-black animate-pulse"></div>
+          <span className="text-xs tracking-wider text-gray-500 uppercase">Đang tải...</span>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="p-8">
-      <h1 className="text-2xl font-bold text-gray-800 mb-6 text-center">
-        Edit Category #{categoryId}
-      </h1>
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h1 className="text-3xl font-light tracking-tight mb-2">Sửa danh mục #{categoryId}</h1>
+          <div className="w-20 h-px bg-black"></div>
+        </div>
+        <button
+          onClick={onClose}
+          className="text-gray-400 hover:text-black text-2xl transition"
+        >
+          ×
+        </button>
+      </div>
 
       <form className="flex flex-col gap-6" onSubmit={handlingUpdate}>
         <div className="flex flex-col">
-          <label className="mb-2 text-gray-700 font-medium">Name</label>
+          <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">Tên danh mục</label>
           <input
-            className="border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
             type="text"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -123,10 +128,10 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
         </div>
 
         <div className="flex flex-col">
-          <label className="mb-2 text-gray-700 font-medium">Description</label>
+          <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">Mô tả</label>
           <textarea
             rows="4"
-            className="border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"
+            className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light resize-none"
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             required
@@ -135,15 +140,15 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
 
         {/* IMAGE URL SECTION */}
         <div className="flex flex-col">
-          <label className="mb-2 text-gray-700 font-medium">
+          <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">
             Category Image URL
-            <span className="text-gray-500 text-sm ml-2">(Optional)</span>
+            <span className="text-gray-400 text-xs lowercase ml-2">(Optional)</span>
           </label>
 
           {/* Current Image Preview */}
           {form.imageUrl && (
-            <div className="mb-3 border border-gray-300 rounded-lg p-3 bg-gray-50">
-              <p className="text-xs text-gray-600 mb-2">Current Image:</p>
+            <div className="mb-3 border border-gray-200 p-3 bg-gray-50">
+              <p className="text-xs font-light text-gray-500 mb-2">Current Image:</p>
               <img
                 src={
                   form.imageUrl.startsWith("http")
@@ -151,7 +156,7 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
                     : `http://localhost:8080${form.imageUrl}`
                 }
                 alt="Category preview"
-                className="w-32 h-32 object-cover rounded-lg shadow-sm"
+                className="w-32 h-32 object-cover border border-gray-200"
                 onError={(e) => {
                   e.target.style.display = "none";
                 }}
@@ -162,7 +167,7 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
           {/* Paste URL Input */}
           <div className="mb-3">
             <input
-              className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+              className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
               type="text"
               placeholder="Paste image URL here..."
               value={form.imageUrl}
@@ -173,7 +178,7 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
           {/* OR Divider */}
           <div className="flex items-center gap-3 mb-3">
             <div className="flex-1 border-t border-gray-300"></div>
-            <span className="text-gray-500 text-sm">HOẶC</span>
+            <span className="text-xs font-light text-gray-500">HOẶC</span>
             <div className="flex-1 border-t border-gray-300"></div>
           </div>
 
@@ -182,11 +187,11 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
             type="button"
             onClick={fetchAvailableImages}
             disabled={loadingImages}
-            className="w-full px-4 py-3 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg transition-all flex items-center justify-center gap-2 disabled:bg-gray-400"
+            className="w-full h-12 border border-gray-300 text-xs font-light uppercase tracking-wider hover:border-black transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {loadingImages ? (
               <>
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-black"></div>
                 <span>Đang tải...</span>
               </>
             ) : (
@@ -201,15 +206,15 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
 
           {/* Image Picker Grid */}
           {showImagePicker && (
-            <div className="mt-4 p-4 border border-gray-300 rounded-lg bg-gray-50 max-h-96 overflow-y-auto">
+            <div className="mt-4 p-4 border border-gray-300 bg-gray-50 max-h-96 overflow-y-auto">
               <div className="flex justify-between items-center mb-3">
-                <p className="text-sm font-medium text-gray-700">
+                <p className="text-xs font-light uppercase tracking-wider text-gray-700">
                   Chọn 1 ảnh ({availableImages.length} ảnh)
                 </p>
                 <button
                   type="button"
                   onClick={() => setShowImagePicker(false)}
-                  className="text-gray-500 hover:text-gray-700"
+                  className="text-gray-400 hover:text-black"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -218,7 +223,7 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
               </div>
 
               {availableImages.length === 0 ? (
-                <p className="text-center text-gray-500 py-8">
+                <p className="text-center text-gray-500 py-8 text-sm font-light">
                   Category này chưa có sản phẩm nào với hình ảnh
                 </p>
               ) : (
@@ -230,10 +235,10 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
                         setForm({ ...form, imageUrl });
                         setShowImagePicker(false);
                       }}
-                      className={`relative cursor-pointer border-2 rounded-lg overflow-hidden transition-all hover:scale-105 ${
+                      className={`relative cursor-pointer border-2 overflow-hidden transition-all hover:scale-105 ${
                         form.imageUrl === imageUrl
-                          ? "border-indigo-500 ring-2 ring-indigo-300"
-                          : "border-gray-300 hover:border-indigo-400"
+                          ? "border-black ring-2 ring-gray-300"
+                          : "border-gray-300 hover:border-black"
                       }`}
                     >
                       <img
@@ -246,7 +251,7 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
                         className="w-full h-24 object-cover"
                       />
                       {form.imageUrl === imageUrl && (
-                        <div className="absolute inset-0 bg-indigo-500 bg-opacity-30 flex items-center justify-center">
+                        <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
                           <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                           </svg>
@@ -260,18 +265,16 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
           )}
         </div>
 
-        <div className="flex justify-end gap-3 mt-2">
-          {/* Nút hủy */}
+        <div className="flex justify-end gap-3 mt-2 pt-6 border-t border-gray-200">
           <button
             type="button"
-            className="px-5 py-2 bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold rounded-lg shadow-md transition"
+            className="px-6 h-12 border border-gray-300 text-xs font-light uppercase tracking-wider hover:border-black transition-colors"
             onClick={onClose}
           >
             Cancel
           </button>
-          {/* Nút Submit */}
           <button
-            className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-md transition"
+            className="px-6 h-12 bg-black text-white text-xs font-light uppercase tracking-wider hover:bg-gray-800 transition-colors"
             type="submit"
           >
             Update

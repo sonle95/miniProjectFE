@@ -4,6 +4,8 @@ import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
 import Header from "./HomePage/Header";
 import Footer from "./HomePage/Footer";
+import NotificationModal from "../components/admin/NotificationModal";
+import ConfirmModal from "../components/admin/ConfirmModal";
 
 const API_BASE_URL = "http://localhost:8080/carts";
 
@@ -12,6 +14,10 @@ const CartManager = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
+
+  // Modal states
+  const [notification, setNotification] = useState({ show: false, message: "", type: "success" });
+  const [confirmModal, setConfirmModal] = useState({ show: false, action: null, itemId: null });
 
   const getAuthHeaders = () => {
     const token = localStorage.getItem("accessToken");
@@ -48,28 +54,46 @@ const CartManager = () => {
         getAuthHeaders()
       );
       setCart(response.data || { cartItems: [] });
-      alert("Thêm sản phẩm vào giỏ thành công!");
+      setNotification({
+        show: true,
+        message: "Thêm sản phẩm vào giỏ thành công!",
+        type: "success"
+      });
     } catch (err) {
       console.error("Error adding item:", err);
-      alert(`Lỗi khi thêm sản phẩm: ${err.response?.data?.message || err.message}`);
+      setNotification({
+        show: true,
+        message: `Lỗi khi thêm sản phẩm: ${err.response?.data?.message || err.message}`,
+        type: "error"
+      });
     }
   };
 
-  const removeItemFromCart = async (cartItemId) => {
-    if (!window.confirm("Bạn có chắc muốn xóa sản phẩm này khỏi giỏ hàng?")) return;
+  const handleRemoveItemClick = (cartItemId) => {
+    setConfirmModal({
+      show: true,
+      action: "removeItem",
+      itemId: cartItemId
+    });
+  };
 
+  const removeItemFromCart = async (cartItemId) => {
     try {
       const response = await axios.delete(`${API_BASE_URL}/remove/${cartItemId}`, getAuthHeaders());
       setCart(response.data || { cartItems: [] });
     } catch (err) {
       console.error("Error removing item:", err);
-      alert(`Lỗi khi xóa sản phẩm: ${err.response?.data?.message || err.message}`);
+      setNotification({
+        show: true,
+        message: `Lỗi khi xóa sản phẩm: ${err.response?.data?.message || err.message}`,
+        type: "error"
+      });
     }
   };
 
   const updateQuantity = async (cartItemId, newQuantity) => {
     if (newQuantity <= 0) {
-      if (newQuantity === 0) removeItemFromCart(cartItemId);
+      if (newQuantity === 0) handleRemoveItemClick(cartItemId);
       return;
     }
     try {
@@ -81,7 +105,11 @@ const CartManager = () => {
       setCart(response.data || { cartItems: [] });
     } catch (err) {
       console.error("Error updating quantity:", err);
-      alert(`Lỗi khi cập nhật số lượng: ${err.response?.data?.message || err.message}`);
+      setNotification({
+        show: true,
+        message: `Lỗi khi cập nhật số lượng: ${err.response?.data?.message || err.message}`,
+        type: "error"
+      });
     }
   };
 
@@ -89,15 +117,36 @@ const CartManager = () => {
     navigate("/checkout", { state: cart });
   };
 
-  const clearCart = async () => {
-    if (!window.confirm("Bạn có chắc muốn xóa toàn bộ giỏ hàng?")) return;
+  const handleClearCartClick = () => {
+    setConfirmModal({
+      show: true,
+      action: "clearCart",
+      itemId: null
+    });
+  };
 
+  const clearCart = async () => {
     try {
       await axios.delete(`${API_BASE_URL}/clear`, getAuthHeaders());
       setCart({ cartItems: [] });
     } catch (err) {
       console.error("Error clearing cart:", err);
-      alert(`Lỗi khi xóa giỏ hàng: ${err.response?.data?.message || err.message}`);
+      setNotification({
+        show: true,
+        message: `Lỗi khi xóa giỏ hàng: ${err.response?.data?.message || err.message}`,
+        type: "error"
+      });
+    }
+  };
+
+  const handleConfirmAction = () => {
+    const { action, itemId } = confirmModal;
+    setConfirmModal({ show: false, action: null, itemId: null });
+
+    if (action === "removeItem") {
+      removeItemFromCart(itemId);
+    } else if (action === "clearCart") {
+      clearCart();
     }
   };
 
@@ -216,7 +265,7 @@ const CartManager = () => {
                             </div>
                           </div>
                           <button
-                            onClick={() => removeItemFromCart(item.id)}
+                            onClick={() => handleRemoveItemClick(item.id)}
                             className="text-gray-400 hover:text-black transition-colors"
                             title="Xóa sản phẩm"
                           >
@@ -296,7 +345,7 @@ const CartManager = () => {
                 </button>
 
                 <button
-                  onClick={clearCart}
+                  onClick={handleClearCartClick}
                   className="w-full h-12 border border-gray-300 text-xs font-light uppercase tracking-wider hover:border-black transition-colors"
                 >
                   Xóa giỏ hàng
@@ -325,6 +374,23 @@ const CartManager = () => {
       </main>
 
       <Footer />
+
+      {/* Notification Modal */}
+      <NotificationModal
+        isOpen={notification.show}
+        onClose={() => setNotification({ show: false, message: "", type: "success" })}
+        message={notification.message}
+        type={notification.type}
+      />
+
+      {/* Confirm Modal */}
+      <ConfirmModal
+        isOpen={confirmModal.show}
+        onClose={() => setConfirmModal({ show: false, action: null, itemId: null })}
+        onConfirm={handleConfirmAction}
+        title={confirmModal.action === "clearCart" ? "Xác nhận xóa giỏ hàng" : "Xác nhận xóa sản phẩm"}
+        message={confirmModal.action === "clearCart" ? "Bạn có chắc muốn xóa toàn bộ giỏ hàng?" : "Bạn có chắc muốn xóa sản phẩm này khỏi giỏ hàng?"}
+      />
     </div>
   );
 };

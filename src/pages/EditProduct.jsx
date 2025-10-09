@@ -1,11 +1,8 @@
-// File EditProduct.js - FIXED VERSION
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom"; 
+import NotificationModal from "../components/admin/NotificationModal";
 
 function EditProduct({ productId, onClose, onSuccess }) {
-  const navigate = useNavigate();
-
   const [form, setForm] = useState({
     stockKeepingUnit: "",
     name: "",
@@ -22,6 +19,7 @@ function EditProduct({ productId, onClose, onSuccess }) {
   const [oldImages, setOldImages] = useState([]);
   const [deleteIds, setDeleteIds] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [notification, setNotification] = useState({ show: false, message: "", type: "success" });
 
   const getAuthHeaders = () => {
     const token = localStorage.getItem("accessToken");
@@ -34,16 +32,12 @@ function EditProduct({ productId, onClose, onSuccess }) {
 
   // ==== FETCH PRODUCT ====
   useEffect(() => {
-    if (!productId) return; 
+    if (!productId) return;
 
     const fetchProduct = async () => {
       try {
         const res = await axios.get(`http://localhost:8080/products/${productId}`, getAuthHeaders());
-        
-        console.log("📦 Product data from backend:", res.data); // DEBUG
-        console.log("🖼️ Images structure:", res.data.images); // DEBUG
-        console.log("🖼️ URLs structure:", res.data.urls); // DEBUG
-        
+
         setForm({
           stockKeepingUnit: res.data.stockKeepingUnit || "",
           name: res.data.name || "",
@@ -59,28 +53,29 @@ function EditProduct({ productId, onClose, onSuccess }) {
             : [{ color: "", size: "", price: 0, stock: { quantity: 0, warehouseCode: "" } }],
         });
 
-        // ✅ FIX: Normalize image data structure
+        // Normalize image data structure
         let normalizedImages = [];
-        
+
         if (res.data.images && Array.isArray(res.data.images)) {
-          // Backend trả về array of objects: [{id: 1, url: "/path", ...}, ...]
           normalizedImages = res.data.images.map(img => ({
             id: img.id,
-            url: img.url || img.imgUrl || "", // Fallback cho nhiều trường hợp
+            url: img.url || img.imgUrl || "",
           }));
         } else if (res.data.urls && Array.isArray(res.data.urls)) {
-          // Backend trả về array of strings: ["/path1", "/path2", ...]
           normalizedImages = res.data.urls.map((url, index) => ({
-            id: `temp-${index}`, // Tạo ID tạm nếu không có
+            id: `temp-${index}`,
             url: url,
           }));
         }
-        
-        console.log("✅ Normalized images:", normalizedImages); // DEBUG
+
         setOldImages(normalizedImages);
       } catch (err) {
         console.error("Error fetching product:", err);
-        alert("Không thể tải thông tin sản phẩm!");
+        setNotification({
+          show: true,
+          message: "Không thể tải thông tin sản phẩm!",
+          type: "error"
+        });
       }
     };
 
@@ -107,26 +102,17 @@ function EditProduct({ productId, onClose, onSuccess }) {
     setFiles(files.filter((_, i) => i !== index));
   };
 
-  // ✅ FIX: Validate imgId trước khi xóa
   const removeOldImage = (imgId) => {
-    console.log("🗑️ Attempting to delete image with ID:", imgId); // DEBUG
-    console.log("📋 Current oldImages:", oldImages); // DEBUG
-    
-    // Validate imgId
     if (!imgId || (typeof imgId === 'string' && imgId.startsWith('temp-'))) {
-      alert("⚠️ Không thể xóa ảnh này (ID không hợp lệ). Vui lòng refresh trang.");
+      setNotification({
+        show: true,
+        message: "Không thể xóa ảnh này (ID không hợp lệ). Vui lòng refresh trang.",
+        type: "error"
+      });
       return;
     }
-    
-    // Filter với validation
-    const remainingImages = oldImages.filter((img) => {
-      const shouldKeep = img.id !== imgId;
-      console.log(`Image ${img.id}: ${shouldKeep ? 'KEEP' : 'DELETE'}`); // DEBUG
-      return shouldKeep;
-    });
-    
-    console.log("📋 Remaining images:", remainingImages); // DEBUG
-    
+
+    const remainingImages = oldImages.filter((img) => img.id !== imgId);
     setOldImages(remainingImages);
     setDeleteIds([...deleteIds, imgId]);
   };
@@ -149,21 +135,15 @@ function EditProduct({ productId, onClose, onSuccess }) {
     e.preventDefault();
 
     try {
-      // ✅ Validate deleteIds trước khi gửi
       const validDeleteIds = deleteIds.filter(id => {
         const isValid = id != null && !String(id).startsWith('temp-');
-        if (!isValid) {
-          console.warn(`⚠️ Skipping invalid delete ID: ${id}`);
-        }
         return isValid;
       });
-
-      console.log("📤 Sending deleteImageIds:", validDeleteIds); // DEBUG
 
       const formData = new FormData();
       const productPayload = {
         ...form,
-        deleteImageIds: validDeleteIds, // Dùng danh sách đã validate
+        deleteImageIds: validDeleteIds,
       };
 
       formData.append(
@@ -177,71 +157,91 @@ function EditProduct({ productId, onClose, onSuccess }) {
 
       const config = {
         headers: {
-          ...getAuthHeaders().headers, 
+          ...getAuthHeaders().headers,
           "Content-Type": "multipart/form-data",
         },
       };
 
       await axios.put(`http://localhost:8080/products/${productId}`, formData, config);
 
-      alert("Sửa sản phẩm thành công!");
-      if (onSuccess) onSuccess(); 
+      setNotification({
+        show: true,
+        message: "Sửa sản phẩm thành công!",
+        type: "success"
+      });
+
+      setTimeout(() => {
+        if (onSuccess) onSuccess();
+      }, 1500);
     } catch (err) {
       console.error("Error updating product:", err);
-      console.error("Error response:", err.response?.data); // DEBUG
-      alert("Có lỗi khi sửa sản phẩm! Vui lòng kiểm tra console.");
+      setNotification({
+        show: true,
+        message: "Có lỗi khi sửa sản phẩm! Vui lòng kiểm tra console.",
+        type: "error"
+      });
     }
   };
 
   // ==== JSX ====
   return (
-    <div className="relative p-8"> 
-      <button
-        onClick={onClose}
-        className="absolute top-4 right-4 text-gray-500 hover:text-gray-900 text-3xl font-bold transition z-10"
-      >
-        &times;
-      </button>
+    <div className="p-8 w-full">
+      {/* Header */}
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h1 className="text-3xl font-light tracking-tight mb-2">Sửa sản phẩm (ID: {productId})</h1>
+          <div className="w-20 h-px bg-black"></div>
+        </div>
+        <button
+          onClick={onClose}
+          className="text-gray-400 hover:text-black text-2xl transition"
+        >
+          ×
+        </button>
+      </div>
 
-      <h1 className="text-2xl font-bold text-gray-800 mb-8">Sửa sản phẩm (ID: {productId})</h1>
+      {/* Main Layout */}
+      <div className="flex flex-col md:flex-row w-full gap-6">
+        {/* FORM PRODUCT (Col 1) */}
+        <form className="bg-white border border-gray-200 p-6 flex-1" onSubmit={handlingEdit}>
+          <h3 className="text-xs font-light uppercase tracking-wider text-gray-500 mb-6 pb-3 border-b border-gray-200">
+            Thông tin sản phẩm
+          </h3>
 
-      <div className="flex flex-col md:flex-row w-full max-w-6xl gap-8">
-        {/* FORM PRODUCT */}
-        <form className="bg-white shadow-lg rounded-xl p-6 flex-1 border border-gray-100" onSubmit={handlingEdit}>
-          <div className="mb-4">
-            <label className="block text-gray-700">SKU:</label>
+          <div className="mb-6">
+            <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">SKU</label>
             <input
-              className="w-full p-2 border border-gray-300 rounded-lg"
+              className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
               type="text"
               value={form.stockKeepingUnit}
               onChange={(e) => setForm({ ...form, stockKeepingUnit: e.target.value })}
             />
           </div>
 
-          <div className="mb-4">
-            <label className="block text-gray-700">Tên:</label>
+          <div className="mb-6">
+            <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">Tên sản phẩm</label>
             <input
-              className="w-full p-2 border border-gray-300 rounded-lg"
+              className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
               type="text"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
           </div>
 
-          <div className="mb-4">
-            <label className="block text-gray-700">Mô tả:</label>
-            <input
-              className="w-full p-2 border border-gray-300 rounded-lg"
-              type="text"
+          <div className="mb-6">
+            <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">Mô tả</label>
+            <textarea
+              className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light resize-none"
+              rows="4"
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-            />
+            ></textarea>
           </div>
 
-          <div className="mb-4">
-            <label className="block text-gray-700">Giá:</label>
+          <div className="mb-6">
+            <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">Giá</label>
             <input
-              className="w-full p-2 border border-gray-300 rounded-lg"
+              className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
               type="number"
               step="0.01"
               value={form.price}
@@ -251,10 +251,10 @@ function EditProduct({ productId, onClose, onSuccess }) {
             />
           </div>
 
-          <div className="mb-4">
-            <label className="block text-gray-700">Danh mục:</label>
+          <div className="mb-6">
+            <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">Danh mục</label>
             <select
-              className="w-full p-2 border border-gray-300 rounded-lg"
+              className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
               value={form.categoryId}
               onChange={(e) =>
                 setForm({ ...form, categoryId: parseInt(e.target.value) || "" })
@@ -269,154 +269,124 @@ function EditProduct({ productId, onClose, onSuccess }) {
             </select>
           </div>
 
-          <div className="mb-4 flex items-center gap-2">
-            <label className="text-gray-700">Active:</label>
+          <div className="flex items-center gap-3 mb-8 pb-6 border-b border-gray-200">
             <input
-              className="border border-gray-300 rounded-lg"
+              id="active-checkbox"
               type="checkbox"
               checked={form.active}
               onChange={(e) => setForm({ ...form, active: e.target.checked })}
+              className="w-4 h-4 border-gray-300"
             />
+            <label htmlFor="active-checkbox" className="text-xs font-light uppercase tracking-wider text-gray-500">
+              Active (Hiển thị)
+            </label>
           </div>
 
-          <button
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition mt-4"
-            type="submit"
-          >
-            Cập nhật sản phẩm
-          </button>
-          
-          <button
-            type="button"
-            onClick={onClose}
-            className="ml-4 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition mt-4"
-          >
-            Đóng
-          </button>
+          <div className="flex gap-3">
+            <button
+              className="flex-1 h-12 bg-black text-white text-xs font-light uppercase tracking-wider hover:bg-gray-800 transition-colors"
+              type="submit"
+            >
+              Cập nhật sản phẩm
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 h-12 border border-gray-300 text-xs font-light uppercase tracking-wider hover:border-black transition-colors"
+            >
+              Đóng
+            </button>
+          </div>
         </form>
 
-        {/* FORM VARIANTS & IMAGES */}
-        <div className="bg-white shadow-lg rounded-xl p-6 flex-1 border border-gray-100">
-          <h3 className="text-xl font-bold mb-4">Variants</h3>
-          
-          {form.productVariants.map((variant, i) => (
-            <div className="mb-4 border-b pb-4" key={i}>
-              <label className="block text-gray-700">Color:</label>
-              <input
-                className="w-full p-2 border border-gray-300 rounded-lg"
-                type="text"
-                value={variant.color}
-                onChange={(e) => handleVariantChange(i, "color", e.target.value)}
-              />
+        {/* VARIANTS & IMAGES (Col 2) */}
+        <div className="bg-white border border-gray-200 flex-1 p-6">
+          {/* Variants Section */}
+          <h3 className="text-xs font-light uppercase tracking-wider text-gray-500 mb-6 pb-3 border-b border-gray-200">
+            Variants
+          </h3>
 
-              <label className="block text-gray-700">Size:</label>
-              <input
-                className="w-full p-2 border border-gray-300 rounded-lg"
-                type="text"
-                value={variant.size}
-                onChange={(e) => handleVariantChange(i, "size", e.target.value)}
-              />
-
-              <label className="block text-gray-700">Price:</label>
-              <input
-                className="w-full p-2 border border-gray-300 rounded-lg"
-                type="number"
-                step="0.01"
-                value={variant.price}
-                onChange={(e) =>
-                  handleVariantChange(i, "price", parseFloat(e.target.value) || 0)
-                }
-              />
-
-              <label className="block text-gray-700">Quantity:</label>
-              <input
-                className="w-full p-2 border border-gray-300 rounded-lg"
-                type="number"
-                value={variant.stock.quantity}
-                onChange={(e) =>
-                  handleStockChange(i, "quantity", parseInt(e.target.value) || 0)
-                }
-              />
-
-              <label className="block text-gray-700">Warehouse Code:</label>
-              <input
-                className="w-full p-2 border border-gray-300 rounded-lg"
-                type="text"
-                value={variant.stock.warehouseCode}
-                onChange={(e) => handleStockChange(i, "warehouseCode", e.target.value)}
-              />
-            </div>
-          ))}
-
-          {/* ✅ FIX: Improved image display with better error handling */}
-          <div className="mb-4">
-            <h3 className="font-bold">Ảnh cũ:</h3>
-            <div className="flex gap-2 flex-wrap">
-              {oldImages.length === 0 && <p className="text-gray-500">Không có ảnh nào</p>}
-              {oldImages.map((img, index) => {
-                const imageUrl = `http://localhost:8080${img.url}`;
-                console.log(`Rendering image ${img.id}:`, imageUrl); // DEBUG
-                
-                return (
-                  <div key={img.id || index} className="relative">
-                    <img
-                      src={imageUrl}
-                      alt="product"
-                      className="w-20 h-20 object-cover rounded border"
-                      onError={(e) => {
-                        console.error(`Failed to load image: ${imageUrl}`);
-                        e.target.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect fill="%23ddd"/><text x="50%" y="50%" text-anchor="middle" dy=".3em" fill="%23999">No Image</text></svg>';
-                      }}
-                    />
+          <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2 mb-8">
+            {form.productVariants.map((variant, i) => (
+              <div className="border border-gray-200 p-4" key={i}>
+                <div className="flex items-center justify-between mb-4">
+                  <h4 className="text-xs font-light uppercase tracking-wider text-gray-700">
+                    Variant #{i + 1}
+                  </h4>
+                  {i > 0 && (
                     <button
                       type="button"
-                      className="absolute top-0 right-0 bg-red-500 text-white rounded-full px-1"
-                      onClick={() => removeOldImage(img.id)}
-                      title={`Delete image ID: ${img.id}`}
+                      onClick={() => {
+                        setForm({
+                          ...form,
+                          productVariants: form.productVariants.filter((_, index) => index !== i)
+                        });
+                      }}
+                      className="text-gray-400 hover:text-black transition text-lg"
                     >
-                      ❌
+                      ×
                     </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Upload ảnh mới */}
-          <div className="mb-4">
-            <label className="block text-gray-700">Thêm ảnh mới:</label>
-            <input
-              type="file"
-              multiple
-              accept="image/*"
-              onChange={handleFileChange}
-              className="w-full border border-gray-300 rounded-lg p-2"
-            />
-          </div>
-
-          {files.length > 0 && (
-            <div className="grid grid-cols-3 gap-4 mt-4">
-              {files.map((file, index) => (
-                <div key={index} className="relative">
-                  <img
-                    src={URL.createObjectURL(file)}
-                    alt="preview"
-                    className="w-full h-32 object-cover rounded-lg border"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveImage(index)}
-                    className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 text-xs"
-                  >
-                    ✕
-                  </button>
+                  )}
                 </div>
-              ))}
-            </div>
-          )}
+
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <label className="block text-xs font-light text-gray-500 mb-2">Color</label>
+                    <input
+                      className="w-full h-10 px-3 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
+                      type="text"
+                      value={variant.color}
+                      onChange={(e) => handleVariantChange(i, "color", e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-light text-gray-500 mb-2">Size</label>
+                    <input
+                      className="w-full h-10 px-3 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
+                      type="text"
+                      value={variant.size}
+                      onChange={(e) => handleVariantChange(i, "size", e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-light text-gray-500 mb-2">Price</label>
+                    <input
+                      className="w-full h-10 px-3 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
+                      type="number"
+                      step="0.01"
+                      value={variant.price}
+                      onChange={(e) =>
+                        handleVariantChange(i, "price", parseFloat(e.target.value) || 0)
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-light text-gray-500 mb-2">Quantity</label>
+                    <input
+                      className="w-full h-10 px-3 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
+                      type="number"
+                      value={variant.stock.quantity}
+                      onChange={(e) =>
+                        handleStockChange(i, "quantity", parseInt(e.target.value) || 0)
+                      }
+                    />
+                  </div>
+                  <div className="col-span-2">
+                    <label className="block text-xs font-light text-gray-500 mb-2">Warehouse Code</label>
+                    <input
+                      className="w-full h-10 px-3 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
+                      type="text"
+                      value={variant.stock.warehouseCode}
+                      onChange={(e) => handleStockChange(i, "warehouseCode", e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
 
           <button
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition w-full mt-4"
+            className="w-full h-12 border border-gray-300 text-xs font-light uppercase tracking-wider hover:border-black transition-colors mb-8"
             type="button"
             onClick={() =>
               setForm({
@@ -430,8 +400,85 @@ function EditProduct({ productId, onClose, onSuccess }) {
           >
             + Thêm Variant
           </button>
+
+          {/* Images Section */}
+          <h3 className="text-xs font-light uppercase tracking-wider text-gray-500 mb-6 pb-3 border-b border-gray-200">
+            Ảnh Sản Phẩm
+          </h3>
+
+          {/* Old Images */}
+          {oldImages.length > 0 && (
+            <div className="mb-6">
+              <p className="text-xs font-light text-gray-500 mb-3">Ảnh hiện tại</p>
+              <div className="grid grid-cols-3 gap-3">
+                {oldImages.map((img, index) => {
+                  const imageUrl = `http://localhost:8080${img.url}`;
+                  return (
+                    <div key={img.id || index} className="relative group">
+                      <img
+                        src={imageUrl}
+                        alt="product"
+                        className="w-full h-24 object-cover border border-gray-200"
+                        onError={(e) => {
+                          e.target.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect fill="%23ddd"/><text x="50%" y="50%" text-anchor="middle" dy=".3em" fill="%23999">No Image</text></svg>';
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="absolute top-2 right-2 bg-black text-white w-6 h-6 flex items-center justify-center text-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={() => removeOldImage(img.id)}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Upload New Images */}
+          <div className="mb-4">
+            <label className="block text-xs font-light text-gray-500 mb-3">Thêm ảnh mới</label>
+            <input
+              type="file"
+              multiple
+              accept="image/*"
+              onChange={handleFileChange}
+              className="w-full border border-gray-300 p-3 text-sm font-light file:mr-4 file:py-2 file:px-4 file:border file:border-gray-300 file:text-xs file:font-light file:uppercase file:tracking-wider file:bg-white hover:file:bg-gray-50 file:transition-colors"
+            />
+          </div>
+
+          {files.length > 0 && (
+            <div className="grid grid-cols-3 gap-3 mt-4">
+              {files.map((file, index) => (
+                <div key={index} className="relative group">
+                  <img
+                    src={URL.createObjectURL(file)}
+                    alt="preview"
+                    className="w-full h-24 object-cover border border-gray-200"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveImage(index)}
+                    className="absolute top-2 right-2 bg-black text-white w-6 h-6 flex items-center justify-center text-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Notification Modal */}
+      <NotificationModal
+        isOpen={notification.show}
+        onClose={() => setNotification({ show: false, message: "", type: "success" })}
+        message={notification.message}
+        type={notification.type}
+      />
     </div>
   );
 }

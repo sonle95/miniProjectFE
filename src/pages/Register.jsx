@@ -1,6 +1,6 @@
 import axios from "axios"
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, Link } from "react-router-dom"
 
 function Register(){
     const [form, setForm] = useState({
@@ -25,152 +25,217 @@ function Register(){
     const handleSubmit = async (e) => {
         e.preventDefault()
         if (form.password !== form.confirmPassword) {
-          setMessage ( { text:"Password not match ❌, try again", type: "error" });
+          setMessage ( { text:"Mật khẩu không khớp. Vui lòng thử lại", type: "error" });
           return;
         }
         try {
           const response = await axios.post("http://localhost:8080/auth/register", form)
-        
+
           setMessage({ text: "Đăng ký thành công!", type: "success" })
           console.log("Kết quả:", response.data)
-          navigate("/home")
+          setTimeout(() => navigate("/login"), 1500)
         } catch (error) {
           setMessage({ text: "Đăng ký thất bại!", type: "error" })
           console.error("Lỗi:", error.response ? error.response.data : error.message)
         }
       }
-    
-    
+
+
 
     return(
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-indigo-100 px-4 py-12">
-      <div className="w-full max-w-2xl bg-white rounded-2xl shadow-xl p-8">
-        {/* Header */}
-        <h2 className="text-3xl font-bold text-center text-gray-800 mb-8">
-          Create an Account
-        </h2>
-    
-        {/* Form */}
-        <form className="space-y-6" onSubmit={handleSubmit}>
-          {/* Grid cho name */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition"
-              type="text"
-              name="firstName"
-              placeholder="First Name"
-              value={form.firstName}
-              onChange={handleChange}
-              required
-            />
-            <input
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition"
-              type="text"
-              name="lastName"
-              placeholder="Last Name"
-              value={form.lastName}
-              onChange={handleChange}
-              required
-            />
-          </div>
-    
-          <input
-            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition"
-            type="text"
-            name="username"
-            placeholder="Username"
-            value={form.username}
-            onChange={handleChange}
-            required
-          />
-    
-          <input
-            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition"
-            type="password"
-            name="password"
-            placeholder="Password"
-            value={form.password}
-            onChange={handleChange}
-            required
-          />
+      <div className="min-h-screen flex">
+        {/* Left Side - Brand */}
+        <div className="hidden lg:flex lg:w-1/2 bg-black flex-col justify-between p-12">
+          <Link to="/" className="text-2xl font-light tracking-[0.2em] text-white">
+            MEN FASHION
+          </Link>
 
-          <input
-            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition"
-            type="password"
-            name="confirmPassword"
-            placeholder="confirmPassword"
-            value={form.confirmPassword}
-            onChange={handleChange}
-            required
-          />
-    
-          <input
-            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition"
-            type="email"
-            name="email"
-            placeholder="Email"
-            value={form.email}
-            onChange={handleChange}
-            required
-          />
-    
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition"
-              type="text"
-              name="phone"
-              placeholder="Phone"
-              value={form.phone}
-              onChange={handleChange}
-              required
-            />
-            <input
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition"
-              type="date"
-              name="dob"
-              value={form.dob}
-              onChange={handleChange}
-              required
-            />
+          <div className="text-white">
+            <h1 className="text-5xl font-light tracking-tight mb-6 leading-tight">
+              Bắt đầu<br />hành trình của bạn
+            </h1>
+            <p className="text-sm font-light text-gray-400 tracking-wide">
+              Tạo tài khoản để trải nghiệm mua sắm đẳng cấp
+            </p>
           </div>
-{/*     
-          <input
-            className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition"
-            type="text"
-            name="roles"
-            placeholder="CUSTOMER"
-            value={form.roles.join(",")}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                roles: e.target.value.split(",").map((r) => r.trim()),
-              })
-            } */}
-            {/* // required */}
-          {/* /> */}
-    
-          {/* Submit */}
-          <button
-            className="w-full bg-indigo-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-indigo-700 shadow-md active:scale-95 transition"
-            type="submit"
-          >
-            Sign Up
-          </button>
-        </form>
-    
-        {/* Message */}
-        {message.text && (
-        <p
-          className={`mt-6 text-center text-sm font-medium ${
-            message.type === "success" ? "text-green-600" : "text-red-600"
-          }`}
-        >
-          {message.text}
-        </p>
-      )}
+
+          <div className="text-xs text-gray-500 font-light">
+            © 2025 Men Fashion. All rights reserved.
+          </div>
+        </div>
+
+        {/* Right Side - Form */}
+        <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-white overflow-y-auto">
+          <div className="w-full max-w-lg py-8">
+            {/* Mobile Logo */}
+            <Link to="/" className="lg:hidden block text-2xl font-light tracking-[0.2em] mb-12 text-center">
+              MEN FASHION
+            </Link>
+
+            <div className="mb-12">
+              <h2 className="text-3xl font-light tracking-tight mb-2">Đăng ký</h2>
+              <p className="text-xs text-gray-500 font-light uppercase tracking-wider">
+                Tạo tài khoản mới
+              </p>
+            </div>
+
+            <form className="space-y-6" onSubmit={handleSubmit}>
+              {/* Name Fields */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">
+                    Tên
+                  </label>
+                  <input
+                    type="text"
+                    name="firstName"
+                    placeholder="Nhập tên"
+                    value={form.firstName}
+                    onChange={handleChange}
+                    required
+                    className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">
+                    Họ
+                  </label>
+                  <input
+                    type="text"
+                    name="lastName"
+                    placeholder="Nhập họ"
+                    value={form.lastName}
+                    onChange={handleChange}
+                    required
+                    className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
+                  />
+                </div>
+              </div>
+
+              {/* Username */}
+              <div>
+                <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">
+                  Tên đăng nhập
+                </label>
+                <input
+                  type="text"
+                  name="username"
+                  placeholder="Chọn tên đăng nhập"
+                  value={form.username}
+                  onChange={handleChange}
+                  required
+                  className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
+                />
+              </div>
+
+              {/* Email */}
+              <div>
+                <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="your@email.com"
+                  value={form.email}
+                  onChange={handleChange}
+                  required
+                  className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
+                />
+              </div>
+
+              {/* Password Fields */}
+              <div>
+                <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">
+                  Mật khẩu
+                </label>
+                <input
+                  type="password"
+                  name="password"
+                  placeholder="Tạo mật khẩu"
+                  value={form.password}
+                  onChange={handleChange}
+                  required
+                  className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">
+                  Xác nhận mật khẩu
+                </label>
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  placeholder="Nhập lại mật khẩu"
+                  value={form.confirmPassword}
+                  onChange={handleChange}
+                  required
+                  className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
+                />
+              </div>
+
+              {/* Phone & DOB */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">
+                    Số điện thoại
+                  </label>
+                  <input
+                    type="text"
+                    name="phone"
+                    placeholder="0123456789"
+                    value={form.phone}
+                    onChange={handleChange}
+                    required
+                    className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">
+                    Ngày sinh
+                  </label>
+                  <input
+                    type="date"
+                    name="dob"
+                    value={form.dob}
+                    onChange={handleChange}
+                    required
+                    className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
+                  />
+                </div>
+              </div>
+
+              {/* Submit Button */}
+              <button
+                type="submit"
+                className="w-full h-12 bg-black text-white text-xs font-light uppercase tracking-wider hover:bg-gray-800 transition-colors"
+              >
+                Đăng ký
+              </button>
+            </form>
+
+            {/* Message */}
+            {message.text && (
+              <p className={`mt-6 text-center text-xs font-light ${
+                message.type === "success" ? "text-black" : "text-gray-600"
+              }`}>
+                {message.text}
+              </p>
+            )}
+
+            <div className="mt-8 pt-8 border-t border-gray-200 text-center">
+              <p className="text-xs font-light text-gray-500">
+                Đã có tài khoản?{" "}
+                <Link to="/login" className="text-black hover:opacity-70 transition-opacity uppercase tracking-wider">
+                  Đăng nhập ngay
+                </Link>
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-    
+
     )
 }
 

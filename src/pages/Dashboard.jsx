@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { jwtDecode } from "jwt-decode";
+import ConfirmModal from "../components/admin/ConfirmModal";
 import {
   Menu,
   Home,
@@ -31,6 +32,7 @@ function Dashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(true);
   const [username, setUsername] = useState("Admin");
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
@@ -82,10 +84,13 @@ function Dashboard() {
   }, [navigate]);
 
   const handleLogout = () => {
-    if (window.confirm("Bạn có chắc muốn đăng xuất?")) {
-      localStorage.removeItem("accessToken");
-      navigate("/login");
-    }
+    setShowLogoutConfirm(true);
+  };
+
+  const handleConfirmLogout = () => {
+    setShowLogoutConfirm(false);
+    localStorage.removeItem("accessToken");
+    navigate("/login");
   };
 
   if (isLoading) {
@@ -277,6 +282,15 @@ function Dashboard() {
           <Outlet />
         </main>
       </div>
+
+      {/* Confirm Logout Modal */}
+      <ConfirmModal
+        isOpen={showLogoutConfirm}
+        onClose={() => setShowLogoutConfirm(false)}
+        onConfirm={handleConfirmLogout}
+        title="Xác nhận đăng xuất"
+        message="Bạn có chắc muốn đăng xuất?"
+      />
     </div>
   );
 }

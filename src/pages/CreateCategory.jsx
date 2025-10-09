@@ -1,8 +1,6 @@
 import { useState } from "react";
-// Loại bỏ useNavigate vì việc chuyển trang được xử lý ở Category.jsx
 import axios from "axios";
 
-// 💡 Thêm props onClose và onSuccess
 function CreateCategory({ onClose, onSuccess }) {
   const [form, setForm] = useState({
     name: "",
@@ -24,41 +22,44 @@ function CreateCategory({ onClose, onSuccess }) {
     e.preventDefault();
 
     if (!form.name || !form.description) {
-      alert("Vui lòng nhập đầy đủ thông tin");
       return;
     }
 
     try {
-      // 💡 Thêm headers bảo mật
       await axios.post(
         "http://localhost:8080/categories",
         form,
         getAuthHeaders()
-      ); 
-      alert("Thêm thành công!");
-      // 💡 Gọi hàm onSuccess để đóng modal và refresh danh sách
+      );
       if (onSuccess) {
         onSuccess();
       }
     } catch (error) {
       console.error("Lỗi thêm category:", error);
-      alert("Lỗi thêm: " + (error.response?.data?.message || "Unknown error"));
+      // Error will be handled by parent component
     }
   };
 
   return (
-    // 💡 SỬA: Bỏ layout toàn màn hình (min-h-screen, flex center...)
-    // Thay vào đó chỉ giữ lại container form
     <div className="p-8">
-      <h1 className="text-2xl font-bold text-gray-800 mb-6 text-center">
-        Create New Category
-      </h1>
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h1 className="text-3xl font-light tracking-tight mb-2">Thêm danh mục mới</h1>
+          <div className="w-20 h-px bg-black"></div>
+        </div>
+        <button
+          onClick={onClose}
+          className="text-gray-400 hover:text-black text-2xl transition"
+        >
+          ×
+        </button>
+      </div>
 
       <form className="flex flex-col gap-6" onSubmit={handlingCreate}>
         <div className="flex flex-col">
-          <label className="mb-2 text-gray-700 font-medium">Name</label>
+          <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">Tên danh mục</label>
           <input
-            className="border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
             type="text"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -67,10 +68,10 @@ function CreateCategory({ onClose, onSuccess }) {
         </div>
 
         <div className="flex flex-col">
-          <label className="mb-2 text-gray-700 font-medium">Description</label>
+          <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">Mô tả</label>
           <textarea
             rows="4"
-            className="border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"
+            className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light resize-none"
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             required
@@ -79,15 +80,15 @@ function CreateCategory({ onClose, onSuccess }) {
 
         {/* IMAGE URL SECTION */}
         <div className="flex flex-col">
-          <label className="mb-2 text-gray-700 font-medium">
+          <label className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2">
             Category Image URL
-            <span className="text-gray-500 text-sm ml-2">(Optional)</span>
+            <span className="text-gray-400 text-xs lowercase ml-2">(Optional)</span>
           </label>
 
           {/* Image Preview */}
           {form.imageUrl && (
-            <div className="mb-3 border border-gray-300 rounded-lg p-3 bg-gray-50">
-              <p className="text-xs text-gray-600 mb-2">Preview:</p>
+            <div className="mb-3 border border-gray-200 p-3 bg-gray-50">
+              <p className="text-xs font-light text-gray-500 mb-2">Preview:</p>
               <img
                 src={
                   form.imageUrl.startsWith("http")
@@ -95,7 +96,7 @@ function CreateCategory({ onClose, onSuccess }) {
                     : `http://localhost:8080${form.imageUrl}`
                 }
                 alt="Category preview"
-                className="w-32 h-32 object-cover rounded-lg shadow-sm"
+                className="w-32 h-32 object-cover border border-gray-200"
                 onError={(e) => {
                   e.target.style.display = "none";
                 }}
@@ -105,29 +106,27 @@ function CreateCategory({ onClose, onSuccess }) {
 
           {/* Paste URL Input */}
           <input
-            className="border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
             type="text"
             placeholder="Paste image URL here..."
             value={form.imageUrl}
             onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
           />
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs font-light text-gray-500">
             💡 Tip: Sau khi tạo category và thêm sản phẩm, bạn có thể chọn ảnh từ sản phẩm khi edit
           </p>
         </div>
 
-        <div className="flex justify-end gap-3 mt-2">
-          {/* Nút hủy */}
+        <div className="flex justify-end gap-3 mt-2 pt-6 border-t border-gray-200">
           <button
             type="button"
-            className="px-5 py-2 bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold rounded-lg shadow-md transition"
+            className="px-6 h-12 border border-gray-300 text-xs font-light uppercase tracking-wider hover:border-black transition-colors"
             onClick={onClose}
           >
             Cancel
           </button>
-          {/* Nút Submit (Đổi màu cho đồng bộ với Product) */}
           <button
-            className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-md transition"
+            className="px-6 h-12 bg-black text-white text-xs font-light uppercase tracking-wider hover:bg-gray-800 transition-colors"
             type="submit"
           >
             Create

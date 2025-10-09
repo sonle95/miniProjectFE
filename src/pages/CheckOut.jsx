@@ -3,6 +3,7 @@ import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
 import Header from "./HomePage/Header";
 import Footer from "./HomePage/Footer";
+import { createVNPayPayment } from "./PaymentService";
 
 // Component thông báo tùy chỉnh
 const CustomMessage = ({ message, type, onClose }) => {
@@ -258,23 +259,54 @@ function Checkout() {
         paymentMethod: payment.method,
       };
 
+      // Tạo đơn hàng trước
       const response = await axios.post(
         `${API_BASE_URL}/carts/checkout`,
         checkoutPayload,
         getAuthHeaders()
       );
 
-      setMessage({
-        text: "Đơn hàng đã được đặt thành công!",
-        type: "success",
-      });
-
-      setCartItems([]);
-
       const newOrderId = response.data?.id;
-      setTimeout(() => {
-        navigate(newOrderId ? `/order/${newOrderId}` : "/order-history");
-      }, 1500);
+
+      // Xử lý theo payment method
+      if (payment.method === "VNPAY") {
+        // VNPAY: redirect đến cổng thanh toán
+        if (!newOrderId) {
+          throw new Error("Không thể lấy mã đơn hàng");
+        }
+
+        setMessage({
+          text: "Đang chuyển đến cổng thanh toán VNPAY...",
+          type: "success",
+        });
+
+        // Chờ 1s để user thấy message, sau đó redirect
+        setTimeout(async () => {
+          try {
+            await createVNPayPayment(newOrderId);
+            // Function sẽ redirect, không cần navigate
+          } catch (paymentError) {
+            console.error("VNPay error:", paymentError);
+            setMessage({
+              text: "Không thể kết nối đến VNPAY. Vui lòng thử lại.",
+              type: "error",
+            });
+            setIsPlacingOrder(false);
+          }
+        }, 1000);
+      } else {
+        // COD hoặc BANK_TRANSFER: navigate như cũ
+        setMessage({
+          text: "Đơn hàng đã được đặt thành công!",
+          type: "success",
+        });
+
+        setCartItems([]);
+
+        setTimeout(() => {
+          navigate(newOrderId ? `/order/${newOrderId}` : "/order-history");
+        }, 1500);
+      }
     } catch (err) {
       console.error("Order error:", err.response ? err.response.data : err);
       const errorMessage = err.response?.data?.message || "Có lỗi khi đặt hàng. Vui lòng thử lại.";
@@ -282,7 +314,6 @@ function Checkout() {
         text: errorMessage,
         type: "error",
       });
-    } finally {
       setIsPlacingOrder(false);
     }
   };
@@ -610,11 +641,22 @@ function Checkout() {
                   </div>
                 </label>
 
-                <label className="flex items-center p-6 border border-gray-200 cursor-not-allowed opacity-40">
-                  <input type="radio" disabled className="w-4 h-4 text-gray-400 border-gray-300" />
+                <label
+                  className={`flex items-center p-6 border cursor-pointer transition-all ${
+                    payment.method === "VNPAY" ? "border-black" : "border-gray-200 hover:border-gray-400"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="method"
+                    value="VNPAY"
+                    checked={payment.method === "VNPAY"}
+                    onChange={handlingOnchangePayment}
+                    className="w-4 h-4 text-black border-gray-300 focus:ring-0 focus:ring-offset-0"
+                  />
                   <div className="ml-4">
-                    <p className="text-sm font-light mb-1 text-gray-500">VNPAY (Sắp ra mắt)</p>
-                    <p className="text-xs text-gray-400 font-light">Thanh toán qua cổng VNPAY</p>
+                    <p className="text-sm font-light mb-1">VNPAY</p>
+                    <p className="text-xs text-gray-500 font-light">Thanh toán qua cổng VNPAY (ATM, Visa, MasterCard, JCB)</p>
                   </div>
                 </label>
               </div>

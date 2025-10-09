@@ -22,7 +22,8 @@ const CategorySection = () => {
   }, []);
 
   const handleCategoryClick = (categoryId, categoryName) => {
-    navigate(`/products/category/${categoryName}`, { state: { categoryId } });
+    // Encode category name to handle special characters like "/"
+    navigate(`/products/category/${encodeURIComponent(categoryName)}`, { state: { categoryId } });
   };
 
   if (loading) {

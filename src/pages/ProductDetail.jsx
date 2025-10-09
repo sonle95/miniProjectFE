@@ -4,6 +4,8 @@ import axios from 'axios';
 import { useParams, Link } from 'react-router-dom';
 import Header from './HomePage/Header';
 import Footer from './HomePage/Footer';
+import NotificationModal from '../components/admin/NotificationModal';
+import ConfirmModal from '../components/admin/ConfirmModal';
 
 function ProductDetail() {
   const params = useParams();
@@ -25,6 +27,10 @@ function ProductDetail() {
   const [selectedSize, setSelectedSize] = useState(null);
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [quantity, setQuantity] = useState(1);
+
+  // Modal states
+  const [notification, setNotification] = useState({ show: false, message: "", type: "success" });
+  const [confirmModal, setConfirmModal] = useState({ show: false, reviewId: null });
 
   // ====================== FETCH PRODUCT ======================
   useEffect(() => {
@@ -106,7 +112,11 @@ function ProductDetail() {
   // ====================== HANDLE REVIEW SUBMIT ======================
   const handleReviewSubmit = async () => {
     if (rating === 0 || reviewText.trim().length < 10) {
-      alert('Vui lòng chọn số sao và nhập bình luận (tối thiểu 10 ký tự).');
+      setNotification({
+        show: true,
+        message: 'Vui lòng chọn số sao và nhập bình luận (tối thiểu 10 ký tự).',
+        type: 'error'
+      });
       return;
     }
 
@@ -123,7 +133,11 @@ function ProductDetail() {
           { headers: { Authorization: `Bearer ${token}` } }
         );
         console.log('✅ Update response:', res.data);
-        alert('Đã cập nhật đánh giá thành công!');
+        setNotification({
+          show: true,
+          message: 'Đã cập nhật đánh giá thành công!',
+          type: 'success'
+        });
       } else {
         // CREATE new review
         const variantId = selectedVariant?.id || product?.productVariants?.[0]?.id;
@@ -138,7 +152,11 @@ function ProductDetail() {
           { headers: { Authorization: `Bearer ${token}` } }
         );
         console.log('✅ Create response:', res.data);
-        alert('Đã gửi đánh giá thành công!');
+        setNotification({
+          show: true,
+          message: 'Đã gửi đánh giá thành công!',
+          type: 'success'
+        });
       }
 
       // Refresh reviews list
@@ -153,24 +171,41 @@ function ProductDetail() {
     } catch (err) {
       console.error('❌ Error submitting review:', err);
       console.error('Response:', err.response?.data);
-      alert(err.response?.data?.message || 'Không thể gửi đánh giá.');
+      setNotification({
+        show: true,
+        message: err.response?.data?.message || 'Không thể gửi đánh giá.',
+        type: 'error'
+      });
     }
   };
 
   // ====================== HANDLE REVIEW DELETE ======================
-  const handleDeleteReview = async (reviewId) => {
-    if (!window.confirm('Bạn có chắc muốn xóa đánh giá này?')) return;
+  const handleDeleteReviewClick = (reviewId) => {
+    setConfirmModal({ show: true, reviewId });
+  };
+
+  const handleConfirmDelete = async () => {
+    const reviewId = confirmModal.reviewId;
+    setConfirmModal({ show: false, reviewId: null });
 
     try {
       const token = localStorage.getItem('accessToken');
       await axios.delete(`http://localhost:8080/reviews/${reviewId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      alert('Đã xóa đánh giá thành công!');
+      setNotification({
+        show: true,
+        message: 'Đã xóa đánh giá thành công!',
+        type: 'success'
+      });
       await fetchReviews();
     } catch (err) {
       console.error('Error deleting review:', err);
-      alert(err.response?.data?.message || 'Không thể xóa đánh giá.');
+      setNotification({
+        show: true,
+        message: err.response?.data?.message || 'Không thể xóa đánh giá.',
+        type: 'error'
+      });
     }
   };
 
@@ -192,7 +227,11 @@ function ProductDetail() {
   // ====================== CART ======================
   const handleAddToCart = async () => {
     if (!selectedVariant) {
-      alert('Vui lòng chọn màu và size!');
+      setNotification({
+        show: true,
+        message: 'Vui lòng chọn màu và size!',
+        type: 'error'
+      });
       return;
     }
     try {
@@ -207,10 +246,18 @@ function ProductDetail() {
           withCredentials: true,
         }
       );
-      alert('Đã thêm vào giỏ hàng!');
+      setNotification({
+        show: true,
+        message: 'Đã thêm vào giỏ hàng!',
+        type: 'success'
+      });
     } catch (err) {
       console.error('Add to cart error:', err);
-      alert(`Không thể thêm vào giỏ: ${err.response?.data?.message || err.message}`);
+      setNotification({
+        show: true,
+        message: `Không thể thêm vào giỏ: ${err.response?.data?.message || err.message}`,
+        type: 'error'
+      });
     }
   };
 
@@ -441,7 +488,7 @@ function ProductDetail() {
                           Sửa
                         </button>
                         <button
-                          onClick={() => handleDeleteReview(r.id)}
+                          onClick={() => handleDeleteReviewClick(r.id)}
                           className="text-xs text-gray-600 hover:text-black transition-colors uppercase tracking-wider"
                         >
                           Xóa
@@ -511,6 +558,23 @@ function ProductDetail() {
       </section>
 
       <Footer />
+
+      {/* Notification Modal */}
+      <NotificationModal
+        isOpen={notification.show}
+        onClose={() => setNotification({ show: false, message: "", type: "success" })}
+        message={notification.message}
+        type={notification.type}
+      />
+
+      {/* Confirm Delete Modal */}
+      <ConfirmModal
+        isOpen={confirmModal.show}
+        onClose={() => setConfirmModal({ show: false, reviewId: null })}
+        onConfirm={handleConfirmDelete}
+        title="Xác nhận xóa"
+        message="Bạn có chắc muốn xóa đánh giá này?"
+      />
     </div>
   );
 }

@@ -15,7 +15,7 @@ function MainPage() {
     navigate(`/productDetail/${id}`);
   };
 
-  // Lấy tất cả danh mục khi component được mount
+
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -28,27 +28,10 @@ function MainPage() {
     fetchCategories();
   }, []);
 
-  // Lấy tất cả sản phẩm khi vào trang
-  useEffect(() => {
-    fetchAllProducts();
-  }, []);
-
-  const fetchAllProducts = async () => {
-    try {
-      const res = await axios.get("http://localhost:8080/products");
-      setProducts(res.data);
-      setSelectedCategory(null); // reset selection
-    } catch (err) {
-      console.error("Error fetching all products:", err);
-    }
-  };
-
-  // Lấy sản phẩm theo category
   const fetchProductsByCategory = async (categoryName) => {
     try {
       const res = await axios.get(`http://localhost:8080/products/category/${categoryName}`);
       setProducts(res.data);
-      // setSelectedCategory(cat.id); // set lại selectedCategory theo id (có thể không cần thiết)
     } catch (err) {
       console.error("Error fetching products:", err);
     }

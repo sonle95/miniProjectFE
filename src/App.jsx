@@ -34,6 +34,7 @@ import Slides from "./pages/Slides";
 import Statistic from "./pages/Statistic";
 import DisplayProducts from "./pages/DisplayProducts";
 import DashboardHome from "./pages/DashboardHome";
+import PaymentCallback from "./pages/PaymentCallback";
 
 
 
@@ -95,7 +96,8 @@ function App() {
           <Route  path="/images" element={<Images/>} />
           <Route  path="/statistics" element={<Statistic/>} />
           <Route  path="/display-products" element={<DisplayProducts/>} />
-  
+          <Route  path="/payment/callback" element={<PaymentCallback/>} />
+
 
 
         </Routes>

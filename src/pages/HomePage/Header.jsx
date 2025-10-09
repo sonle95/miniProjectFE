@@ -7,13 +7,52 @@ function Header() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const navigate = useNavigate();
 
-  // Kiểm tra login khi load trang
+  // Helper function to decode JWT token
+  const decodeToken = (token) => {
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      return JSON.parse(jsonPayload);
+    } catch (error) {
+      console.error("Error decoding token:", error);
+      return null;
+    }
+  };
+
+  // Kiểm tra login và role admin khi load trang
   useEffect(() => {
     const token = localStorage.getItem("accessToken");
     if (token) {
       setIsLoggedIn(true);
+
+      // Decode token để check admin role
+      const decoded = decodeToken(token);
+
+      if (decoded) {
+        // Check multiple possible role field names
+        const roleField = decoded.role || decoded.roles || decoded.authorities || decoded.scope;
+
+        if (roleField) {
+          // Convert to string for easier checking
+          const roleString = Array.isArray(roleField) ? roleField.join(' ') : String(roleField);
+
+          // Check if role string contains ADMIN or ROLE_ADMIN
+          const isAdminUser =
+            roleString.includes("ROLE_ADMIN") ||
+            roleString.includes("ADMIN") ||
+            roleString.toLowerCase().includes("admin");
+
+          if (isAdminUser) {
+            setIsAdmin(true);
+          }
+        }
+      }
     }
   }, []);
 
@@ -40,7 +79,8 @@ function Header() {
     if (categoryName === "all") {
       navigate("/display-products");
     } else {
-      navigate(`/products/category/${categoryName}`);
+      // Encode category name to handle special characters like "/"
+      navigate(`/products/category/${encodeURIComponent(categoryName)}`);
     }
   };
 
@@ -58,6 +98,7 @@ function Header() {
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
       setIsLoggedIn(false);
+      setIsAdmin(false);
       navigate("/");
     } catch (err) {
       console.error("Lỗi khi logout:", err);
@@ -88,6 +129,16 @@ function Header() {
               <span className="mx-2 text-gray-300">|</span>
               <button className="hover:opacity-70 transition-opacity">EN</button>
             </div>
+
+            {/* Admin Link - Only show if user is admin */}
+            {isAdmin && (
+              <Link
+                to="/dashboard"
+                className="text-xs font-light tracking-wider uppercase hover:opacity-70 transition-opacity hidden md:block"
+              >
+                Admin
+              </Link>
+            )}
 
             {/* Login / Logout */}
             {isLoggedIn ? (
@@ -182,6 +233,17 @@ function Header() {
 
             {/* Categories List */}
             <nav className="overflow-y-auto h-[calc(100vh-80px)] px-8 py-6 bg-black">
+              {/* Admin Link - Only show if user is admin */}
+              {isAdmin && (
+                <Link
+                  to="/dashboard"
+                  className="block w-full text-left py-4 border-b border-gray-800 text-sm font-light tracking-wider transition-all duration-300 text-gray-300 hover:text-white hover:bg-white/5 hover:px-10 uppercase"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  ADMIN DASHBOARD
+                </Link>
+              )}
+
               {/* All Products */}
               <button
                 className="w-full text-left py-4 border-b border-gray-800 text-sm font-light tracking-wider transition-all duration-300 text-gray-300 hover:text-white hover:bg-white/5 hover:px-10 uppercase"
