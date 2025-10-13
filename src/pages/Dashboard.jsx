@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { jwtDecode } from "jwt-decode";
+import axios from "axios";
 import ConfirmModal from "../components/admin/ConfirmModal";
 import {
   Menu,
@@ -19,7 +20,9 @@ import {
   Settings,
   Bell,
   Search,
-  X
+  X,
+  Shield,
+  Key
 } from "lucide-react";
 
 function Dashboard() {
@@ -33,6 +36,11 @@ function Dashboard() {
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(true);
   const [username, setUsername] = useState("Admin");
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
+  // Notification states
+  const [notifications, setNotifications] = useState([]);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
@@ -93,6 +101,53 @@ function Dashboard() {
     navigate("/login");
   };
 
+  // Fetch notifications
+  const fetchNotifications = async () => {
+    try {
+      const token = localStorage.getItem("accessToken");
+      const response = await axios.get("http://localhost:8080/api/notifications?limit=10", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      console.log("Notifications response:", response.data); // Debug log
+
+      if (response.data.status === "success") {
+        const allNotifications = response.data.notifications;
+        setNotifications(allNotifications);
+
+        // Get last read timestamp from localStorage
+        const lastReadTime = localStorage.getItem("notificationsLastRead");
+
+        if (lastReadTime) {
+          // Count only notifications newer than last read time
+          const unread = allNotifications.filter(notif => {
+            const timestamp = notif.timestamp || notif.createdAt || notif.createdDate || notif.time;
+            return timestamp && new Date(timestamp) > new Date(lastReadTime);
+          });
+          setUnreadCount(unread.length);
+        } else {
+          // First time - show all as unread
+          setUnreadCount(response.data.count);
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+    }
+  };
+
+  // Fetch notifications on mount and poll every 30 seconds
+  useEffect(() => {
+    if (isAuthenticated && isAdmin) {
+      fetchNotifications();
+
+      const interval = setInterval(() => {
+        fetchNotifications();
+      }, 30000); // Poll every 30 seconds
+
+      return () => clearInterval(interval);
+    }
+  }, [isAuthenticated, isAdmin]);
+
   if (isLoading) {
     return (
       <div className="flex justify-center items-center min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
@@ -130,6 +185,8 @@ function Dashboard() {
     { to: "/dashboard/variants", icon: Palette, label: "Biến thể" },
     { to: "/dashboard/orders", icon: ShoppingCart, label: "Đơn hàng" },
     { to: "/dashboard/users", icon: Users, label: "Người dùng" },
+    { to: "/dashboard/roles", icon: Shield, label: "Roles" },
+    { to: "/dashboard/permissions", icon: Key, label: "Permissions" },
     { to: "/dashboard/UserAddress", icon: MapPin, label: "Địa chỉ" },
     { to: "/dashboard/slides", icon: Images, label: "Slides" },
     { to: "/dashboard/images", icon: FileImage, label: "Hình ảnh" },
@@ -158,10 +215,10 @@ function Dashboard() {
         <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200">
           <div className={`flex items-center space-x-3 ${isSidebarExpanded ? "opacity-100" : "lg:opacity-0 lg:w-0"} transition-all duration-300`}>
             <div className="w-10 h-10 bg-gradient-to-br from-black to-gray-700 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-lg">U</span>
+              <span className="text-white font-bold text-lg">S</span>
             </div>
             <div>
-              <h1 className="font-bold text-gray-900 text-lg">UNIQLO</h1>
+              <h1 className="font-bold text-gray-900 text-lg">BYSON</h1>
               <p className="text-xs text-gray-500">Admin Panel</p>
             </div>
           </div>
@@ -243,10 +300,123 @@ function Dashboard() {
             </button>
 
             {/* Notifications */}
-            <button className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors">
-              <Bell className="w-5 h-5 text-gray-600" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-            </button>
+            <div className="relative">
+              <button
+                onClick={() => {
+                  setShowNotifications(!showNotifications);
+                  // Mark as read when opening dropdown
+                  if (!showNotifications && unreadCount > 0) {
+                    setTimeout(() => {
+                      // Save current time to localStorage
+                      localStorage.setItem("notificationsLastRead", new Date().toISOString());
+                      setUnreadCount(0);
+                    }, 500);
+                  }
+                }}
+                className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              >
+                <Bell className="w-5 h-5 text-gray-600" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[20px] h-5 bg-red-500 text-white text-xs font-semibold rounded-full flex items-center justify-center px-1.5">
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {/* Notification Dropdown */}
+              {showNotifications && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setShowNotifications(false)}
+                  />
+                  <div className="absolute right-0 mt-2 w-96 bg-white rounded-xl shadow-2xl border border-gray-200 z-50 max-h-[32rem] overflow-hidden">
+                    {/* Header */}
+                    <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+                      <h3 className="font-bold text-gray-900">Thông báo</h3>
+                      <span className="text-xs text-gray-500">{unreadCount} thông báo mới</span>
+                    </div>
+
+                    {/* Notification List */}
+                    <div className="overflow-y-auto max-h-[28rem]">
+                      {notifications.length === 0 ? (
+                        <div className="p-8 text-center">
+                          <Bell className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                          <p className="text-sm text-gray-500">Chưa có thông báo nào</p>
+                        </div>
+                      ) : (
+                        notifications.map((notif, index) => {
+                          // Try multiple timestamp field names
+                          const timestamp = notif.timestamp || notif.createdAt || notif.createdDate || notif.time;
+                          let formattedDate = 'N/A';
+
+                          if (timestamp) {
+                            try {
+                              // Handle both ISO string and timestamp number
+                              const date = new Date(timestamp);
+                              if (!isNaN(date.getTime())) {
+                                formattedDate = date.toLocaleString('vi-VN', {
+                                  year: 'numeric',
+                                  month: '2-digit',
+                                  day: '2-digit',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                });
+                              }
+                            } catch (e) {
+                              console.error('Date parsing error:', e);
+                            }
+                          }
+
+                          return (
+                            <div
+                              key={index}
+                              className="p-4 border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
+                              onClick={() => {
+                                navigate('/dashboard/orders');
+                                setShowNotifications(false);
+                              }}
+                            >
+                              <div className="flex items-start gap-3">
+                                <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                                  <ShoppingCart className="w-5 h-5 text-blue-600" />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm font-medium text-gray-900 mb-1">
+                                    {notif.message}
+                                  </p>
+                                  <p className="text-xs text-gray-500">
+                                    Đơn hàng: {notif.orderNumber}
+                                  </p>
+                                  <p className="text-xs text-gray-400 mt-1">
+                                    {formattedDate}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    {/* Footer */}
+                    {notifications.length > 0 && (
+                      <div className="p-3 border-t border-gray-200 text-center">
+                        <button
+                          onClick={() => {
+                            navigate('/dashboard/orders');
+                            setShowNotifications(false);
+                          }}
+                          className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+                        >
+                          Xem tất cả đơn hàng
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
 
             {/* Settings */}
             <button className="p-2 rounded-lg hover:bg-gray-100 transition-colors">

@@ -31,8 +31,18 @@ function Login(){
 
         navigate("/");
       } catch (error) {
-        setMessage("Đăng nhập thất bại!");
         console.error("Lỗi:", error.response ? error.response.data : error.message);
+
+        // Check for specific error codes
+        if (error.response?.data?.code === 1069) {
+          setMessage("Tài khoản của bạn đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.");
+        } else if (error.response?.data?.code === 1040) {
+          setMessage("Mật khẩu không chính xác!");
+        } else if (error.response?.data?.code === 1015) {
+          setMessage("Tên đăng nhập không tồn tại!");
+        } else {
+          setMessage(error.response?.data?.message || "Đăng nhập thất bại!");
+        }
       }
     };
 
@@ -41,7 +51,7 @@ function Login(){
         {/* Left Side - Brand */}
         <div className="hidden lg:flex lg:w-1/2 bg-black flex-col justify-between p-12">
           <Link to="/" className="text-2xl font-light tracking-[0.2em] text-white">
-            MEN FASHION
+           S Essentials
           </Link>
 
           <div className="text-white">
@@ -113,11 +123,13 @@ function Login(){
             </form>
 
             {message && (
-              <p className={`mt-6 text-center text-xs font-light ${
-                message.includes("thành công") ? "text-black" : "text-gray-600"
+              <div className={`mt-6 p-4 border text-center text-xs font-light ${
+                message.includes("thành công")
+                  ? "bg-green-50 border-green-200 text-green-800"
+                  : "bg-red-50 border-red-200 text-red-800"
               }`}>
                 {message}
-              </p>
+              </div>
             )}
 
             <div className="mt-8 pt-8 border-t border-gray-200 text-center">

@@ -179,7 +179,7 @@ function ProductByCategory() {
                       <div className="relative aspect-[3/4] overflow-hidden mb-4 bg-gray-100">
                         {p.urls && p.urls.length > 0 ? (
                           <img
-                            src={`http://localhost:8080${p.urls[0]}`}
+                            src={p.urls[0]?.startsWith('http') ? p.urls[0] : `http://localhost:8080${p.urls[0]}`}
                             alt={p.name}
                             className="w-full h-full object-cover transition-all duration-700 group-hover:scale-105"
                           />

@@ -412,7 +412,9 @@ function EditProduct({ productId, onClose, onSuccess }) {
               <p className="text-xs font-light text-gray-500 mb-3">Ảnh hiện tại</p>
               <div className="grid grid-cols-3 gap-3">
                 {oldImages.map((img, index) => {
-                  const imageUrl = `http://localhost:8080${img.url}`;
+                  const imageUrl = img.url?.startsWith('http')
+                    ? img.url
+                    : `http://localhost:8080${img.url}`;
                   return (
                     <div key={img.id || index} className="relative group">
                       <img

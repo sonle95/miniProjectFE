@@ -1,24 +1,42 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 
 function CreateVariant({ onClose, onSuccess, getAuthHeaders }) {
   const [form, setForm] = useState({
+    productId: "",
     color: "",
     size: "",
     price: "",
   });
+  const [products, setProducts] = useState([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
+
+  // Fetch products list
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await axios.get("http://localhost:8080/products", getAuthHeaders());
+        setProducts(res.data);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      } finally {
+        setLoadingProducts(false);
+      }
+    };
+    fetchProducts();
+  }, [getAuthHeaders]);
 
   const handlingCreate = async (e) => {
     e.preventDefault();
-    if (!form.color || !form.size || !form.price) {
+    if (!form.productId || !form.color || !form.size || !form.price) {
       return;
     }
     try {
       await axios.post("http://localhost:8080/variants", form, getAuthHeaders());
-      onSuccess(); // Gọi hàm thành công để refresh danh sách và đóng modal
+      onSuccess();
     } catch (error) {
       console.error("Error creating variant:", error);
-      // Error will be handled by parent component
+      alert(error.response?.data?.message || "Có lỗi khi tạo biến thể!");
     }
   };
 
@@ -32,6 +50,37 @@ function CreateVariant({ onClose, onSuccess, getAuthHeaders }) {
 
       {/* Form */}
       <form className="flex flex-col gap-6 max-w-lg" onSubmit={handlingCreate}>
+        {/* Product Selection */}
+        <div>
+          <label
+            htmlFor="productId"
+            className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2"
+          >
+            Sản phẩm *
+          </label>
+          {loadingProducts ? (
+            <div className="h-12 border border-gray-300 flex items-center justify-center">
+              <span className="text-xs text-gray-500">Đang tải sản phẩm...</span>
+            </div>
+          ) : (
+            <select
+              id="productId"
+              name="productId"
+              value={form.productId}
+              onChange={(e) => setForm({ ...form, productId: e.target.value })}
+              className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
+              required
+            >
+              <option value="">-- Chọn sản phẩm --</option>
+              {products.map((product) => (
+                <option key={product.id} value={product.id}>
+                  {product.name} (ID: {product.id})
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+
         {/* Color */}
         <div>
           <label

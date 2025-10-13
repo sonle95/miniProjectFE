@@ -47,7 +47,7 @@ function Register(){
         {/* Left Side - Brand */}
         <div className="hidden lg:flex lg:w-1/2 bg-black flex-col justify-between p-12">
           <Link to="/" className="text-2xl font-light tracking-[0.2em] text-white">
-            MEN FASHION
+            S Essentials
           </Link>
 
           <div className="text-white">

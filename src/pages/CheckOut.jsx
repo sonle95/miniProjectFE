@@ -76,6 +76,8 @@ function Checkout() {
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState(null);
   const [showAddressForm, setShowAddressForm] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [addressToDelete, setAddressToDelete] = useState(null);
 
   const fetchUserAddresses = useCallback(async () => {
     try {
@@ -133,6 +135,56 @@ function Checkout() {
       setIsAddressConfirmed(true);
       setShowAddressForm(false);
     }
+  };
+
+  const handleEditAddress = (addrId, e) => {
+    e.stopPropagation(); // Prevent triggering select
+    clearMessage();
+    const selected = savedAddresses.find((addr) => addr.id === addrId);
+    if (selected) {
+      setSelectedAddressId(addrId);
+      setSavedAddressId(addrId);
+      setAddress({ ...selected, addressDefault: !!selected.addressDefault });
+      setIsAddressConfirmed(false);
+      setShowAddressForm(true);
+    }
+  };
+
+  const handleDeleteAddress = async () => {
+    if (!addressToDelete) return;
+
+    try {
+      await axios.delete(`${API_BASE_URL}/addresses/${addressToDelete}`, getAuthHeaders());
+
+      setMessage({ text: "Đã xóa địa chỉ thành công!", type: "success" });
+
+      // Reset states if deleted address was selected
+      if (selectedAddressId === addressToDelete) {
+        setSelectedAddressId(null);
+        setSavedAddressId(null);
+        setIsAddressConfirmed(false);
+      }
+
+      // Refresh addresses
+      await fetchUserAddresses();
+
+      setShowDeleteConfirm(false);
+      setAddressToDelete(null);
+    } catch (err) {
+      console.error("Error deleting address:", err);
+      setMessage({
+        text: err.response?.data?.message || "Không thể xóa địa chỉ. Vui lòng thử lại.",
+        type: "error",
+      });
+      setShowDeleteConfirm(false);
+      setAddressToDelete(null);
+    }
+  };
+
+  const openDeleteConfirm = (addrId, e) => {
+    e.stopPropagation(); // Prevent triggering select
+    setAddressToDelete(addrId);
+    setShowDeleteConfirm(true);
   };
 
   useEffect(() => {
@@ -304,7 +356,7 @@ function Checkout() {
         setCartItems([]);
 
         setTimeout(() => {
-          navigate(newOrderId ? `/order/${newOrderId}` : "/order-history");
+          navigate(newOrderId ? `/my-order/${newOrderId}` : "/order-history");
         }, 1500);
       }
     } catch (err) {
@@ -459,6 +511,25 @@ function Checkout() {
                             {selectedAddressId === addr.id && (
                               <span className="text-black text-lg">✓</span>
                             )}
+                            {/* Edit & Delete Buttons */}
+                            <button
+                              onClick={(e) => handleEditAddress(addr.id, e)}
+                              className="p-2 hover:bg-gray-100 rounded transition-colors"
+                              title="Sửa địa chỉ"
+                            >
+                              <svg className="w-4 h-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                              </svg>
+                            </button>
+                            <button
+                              onClick={(e) => openDeleteConfirm(addr.id, e)}
+                              className="p-2 hover:bg-red-50 rounded transition-colors"
+                              title="Xóa địa chỉ"
+                            >
+                              <svg className="w-4 h-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -764,6 +835,46 @@ function Checkout() {
       </main>
 
       <Footer />
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          {/* Overlay */}
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={() => {
+              setShowDeleteConfirm(false);
+              setAddressToDelete(null);
+            }}
+          />
+
+          {/* Modal */}
+          <div className="relative bg-white p-8 max-w-md w-full mx-4">
+            <h3 className="text-xl font-light tracking-tight mb-4">Xác nhận xóa địa chỉ</h3>
+            <p className="text-sm font-light text-gray-600 mb-8">
+              Bạn có chắc chắn muốn xóa địa chỉ này? Hành động này không thể hoàn tác.
+            </p>
+
+            <div className="flex gap-4">
+              <button
+                onClick={() => {
+                  setShowDeleteConfirm(false);
+                  setAddressToDelete(null);
+                }}
+                className="flex-1 h-12 border border-gray-300 text-xs font-light uppercase tracking-wider hover:border-black transition-colors"
+              >
+                Hủy
+              </button>
+              <button
+                onClick={handleDeleteAddress}
+                className="flex-1 h-12 bg-red-600 text-white text-xs font-light uppercase tracking-wider hover:bg-red-700 transition-colors"
+              >
+                Xóa
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

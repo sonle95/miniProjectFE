@@ -66,7 +66,7 @@ function SlideList() {
                         <tr key={slide.id}>
                             <td>{slide.id}</td>
                             <td>
-                                <img src={slide.imgUrl} alt={slide.title} style={{ width: "100px", height: "auto" }} />
+                                <img src={slide.imgUrl?.startsWith('http') ? slide.imgUrl : `http://localhost:8080${slide.imgUrl}`} alt={slide.title} style={{ width: "100px", height: "auto" }} />
                             </td>
                             <td>{slide.title}</td>
                             <td>{slide.active ? "Yes" : "No"}</td>

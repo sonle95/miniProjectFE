@@ -344,7 +344,11 @@ function Images() {
                           </td>
                           <td className="px-6 py-4">
                             <img
-                              src={`http://localhost:8080${image.imgUrl || image.url}`}
+                              src={
+                                (image.imgUrl || image.url)?.startsWith('http')
+                                  ? (image.imgUrl || image.url)
+                                  : `http://localhost:8080${image.imgUrl || image.url}`
+                              }
                               alt={image.name || `Image ${image.id}`}
                               className="w-32 h-20 object-cover border border-gray-200"
                             />

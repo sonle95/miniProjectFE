@@ -35,6 +35,10 @@ import Statistic from "./pages/Statistic";
 import DisplayProducts from "./pages/DisplayProducts";
 import DashboardHome from "./pages/DashboardHome";
 import PaymentCallback from "./pages/PaymentCallback";
+import MyOrder from "./pages/MyOrder";
+import OrderHistory from "./pages/OrderHistory";
+import RoleManagement from "./pages/RoleManagement";
+import PermissionManagement from "./pages/PermissionManagement";
 
 
 
@@ -54,6 +58,8 @@ function App() {
           <Route path="variants" element={<Variant />} />
           <Route path="orders" element={<Order />} />
           <Route path="users" element={<User />} />
+          <Route path="roles" element={<RoleManagement />} />
+          <Route path="permissions" element={<PermissionManagement />} />
           <Route path="UserAddress" element={<UserAddress />} />
           <Route path="slides" element={<Slides />} />
           <Route path="images" element={<Images />} />
@@ -97,6 +103,8 @@ function App() {
           <Route  path="/statistics" element={<Statistic/>} />
           <Route  path="/display-products" element={<DisplayProducts/>} />
           <Route  path="/payment/callback" element={<PaymentCallback/>} />
+          <Route  path="/my-order/:orderId" element={<MyOrder/>} />
+          <Route  path="/order-history" element={<OrderHistory/>} />
 
 
 

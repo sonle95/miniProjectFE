@@ -186,7 +186,7 @@ function Product() {
       render: (item) =>
         item.urls && item.urls.length > 0 ? (
           <img
-            src={`http://localhost:8080${item.urls[0]}`}
+            src={item.urls[0]?.startsWith('http') ? item.urls[0] : `http://localhost:8080${item.urls[0]}`}
             alt={item.name}
             className="w-16 h-16 object-cover bg-gray-100"
             onError={(e) => {
@@ -242,6 +242,32 @@ function Product() {
           <span className="text-xs px-2 py-1 bg-gray-100 text-gray-700">
             {variantCount} biến thể
           </span>
+        );
+      },
+    },
+    {
+      key: "totalStock",
+      label: "Tổng tồn kho",
+      render: (item) => {
+        const totalStock = item.productVariants?.reduce((sum, variant) => {
+          return sum + (variant.stock?.quantity ?? 0);
+        }, 0) ?? 0;
+
+        const isLowStock = totalStock > 0 && totalStock <= 10;
+        const isOutOfStock = totalStock === 0;
+
+        return (
+          <div className="flex flex-col items-start gap-1">
+            <span className={`font-medium ${isOutOfStock ? 'text-red-600' : isLowStock ? 'text-orange-600' : 'text-gray-900'}`}>
+              {totalStock}
+            </span>
+            {isOutOfStock && (
+              <span className="text-[10px] px-1.5 py-0.5 bg-red-100 text-red-700 uppercase tracking-wider">Hết hàng</span>
+            )}
+            {isLowStock && (
+              <span className="text-[10px] px-1.5 py-0.5 bg-orange-100 text-orange-700 uppercase tracking-wider">Sắp hết</span>
+            )}
+          </div>
         );
       },
     },

@@ -275,6 +275,9 @@ function Stock() {
                     ID
                   </th>
                   <th className="px-6 py-4 text-left text-xs font-light uppercase tracking-wider text-gray-500">
+                    Tên sản phẩm
+                  </th>
+                  <th className="px-6 py-4 text-left text-xs font-light uppercase tracking-wider text-gray-500">
                     Số lượng
                   </th>
                   <th className="px-6 py-4 text-left text-xs font-light uppercase tracking-wider text-gray-500">
@@ -292,7 +295,7 @@ function Stock() {
               <tbody className="divide-y divide-gray-200">
                 {loading ? (
                   <tr>
-                    <td colSpan="5" className="px-6 py-16 text-center">
+                    <td colSpan="6" className="px-6 py-16 text-center">
                       <div className="flex flex-col items-center gap-3">
                         <div className="w-1 h-12 bg-black animate-pulse"></div>
                         <span className="text-xs tracking-wider text-gray-500 uppercase">
@@ -303,7 +306,7 @@ function Stock() {
                   </tr>
                 ) : stocks.length === 0 ? (
                   <tr>
-                    <td colSpan="5" className="px-6 py-16 text-center">
+                    <td colSpan="6" className="px-6 py-16 text-center">
                       <div className="flex flex-col items-center gap-3">
                         <Package className="w-12 h-12 text-gray-300" strokeWidth={1} />
                         <p className="text-sm font-light text-gray-500">
@@ -320,6 +323,11 @@ function Stock() {
                     >
                       <td className="px-6 py-4 text-sm font-light text-gray-700">
                         {stock.id}
+                      </td>
+                      <td className="px-6 py-4 text-sm font-light text-gray-900">
+                        <span className="font-medium">
+                          {stock.productVariant?.product?.name || stock.productName || '-'}
+                        </span>
                       </td>
                       <td className="px-6 py-4 text-sm font-light text-gray-900">
                         <span className="inline-flex items-center gap-2">

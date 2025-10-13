@@ -3,18 +3,36 @@ import axios from "axios";
 
 function EditVariant({ id, onClose, onSuccess, getAuthHeaders }) {
   const [form, setForm] = useState({
+    productId: "",
     color: "",
     size: "",
     price: 0,
   });
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingProducts, setLoadingProducts] = useState(true);
 
   const handlingOnchange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  // Fetch products list
   useEffect(() => {
-    // Chỉ fetch nếu có ID
+    const fetchProducts = async () => {
+      try {
+        const res = await axios.get("http://localhost:8080/products", getAuthHeaders());
+        setProducts(res.data);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      } finally {
+        setLoadingProducts(false);
+      }
+    };
+    fetchProducts();
+  }, [getAuthHeaders]);
+
+  // Fetch variant data
+  useEffect(() => {
     if (!id) return;
 
     const fetchVariant = async () => {
@@ -27,7 +45,7 @@ function EditVariant({ id, onClose, onSuccess, getAuthHeaders }) {
         setForm(res.data);
       } catch (err) {
         console.error("Error fetching variant:", err);
-        onClose(); // Đóng modal nếu có lỗi
+        onClose();
       } finally {
         setLoading(false);
       }
@@ -38,7 +56,7 @@ function EditVariant({ id, onClose, onSuccess, getAuthHeaders }) {
 
   const handlingEdit = async (e) => {
     e.preventDefault();
-    if (!form.color || !form.size || !form.price) {
+    if (!form.productId || !form.color || !form.size || !form.price) {
       return;
     }
 
@@ -48,10 +66,10 @@ function EditVariant({ id, onClose, onSuccess, getAuthHeaders }) {
         form,
         getAuthHeaders()
       );
-      onSuccess(); // Gọi hàm thành công để refresh danh sách và đóng modal
+      onSuccess();
     } catch (err) {
       console.error("Error updating variant:", err);
-      // Error will be handled by parent component
+      alert(err.response?.data?.message || "Có lỗi khi cập nhật biến thể!");
     }
   };
 
@@ -77,6 +95,37 @@ function EditVariant({ id, onClose, onSuccess, getAuthHeaders }) {
         </div>
       ) : (
         <form className="space-y-6 max-w-lg" onSubmit={handlingEdit}>
+          {/* Product Selection */}
+          <div>
+            <label
+              htmlFor="productId"
+              className="block text-xs font-light uppercase tracking-wider text-gray-500 mb-2"
+            >
+              Sản phẩm *
+            </label>
+            {loadingProducts ? (
+              <div className="h-12 border border-gray-300 flex items-center justify-center">
+                <span className="text-xs text-gray-500">Đang tải sản phẩm...</span>
+              </div>
+            ) : (
+              <select
+                id="productId"
+                name="productId"
+                value={form.productId}
+                onChange={handlingOnchange}
+                className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
+                required
+              >
+                <option value="">-- Chọn sản phẩm --</option>
+                {products.map((product) => (
+                  <option key={product.id} value={product.id}>
+                    {product.name} (ID: {product.id})
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
           {/* Color */}
           <div>
             <label

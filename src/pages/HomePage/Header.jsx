@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
@@ -8,6 +8,7 @@ function Header() {
   const [loading, setLoading] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [cartItemCount, setCartItemCount] = useState(0);
   const navigate = useNavigate();
 
   // Helper function to decode JWT token
@@ -24,6 +25,30 @@ function Header() {
       return null;
     }
   };
+
+  // Fetch cart items count
+  const fetchCartItemCount = useCallback(async () => {
+    try {
+      const token = localStorage.getItem("accessToken");
+      if (token) {
+        const response = await axios.get("http://localhost:8080/carts", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        // Tính tổng số lượng items trong cart
+        const totalItems = response.data.cartItems?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+        console.log("✅ Cart count updated:", totalItems);
+        setCartItemCount(totalItems);
+      } else {
+        setCartItemCount(0);
+      }
+    } catch (error) {
+      console.error("Error fetching cart:", error);
+      setCartItemCount(0);
+    }
+  }, []);
 
   // Kiểm tra login và role admin khi load trang
   useEffect(() => {
@@ -53,8 +78,27 @@ function Header() {
           }
         }
       }
+
+      // Fetch cart count nếu đã login
+      fetchCartItemCount();
     }
   }, []);
+
+  // Refresh cart count khi user thêm/xóa sản phẩm (listen to storage event)
+  useEffect(() => {
+    const handleCartUpdate = () => {
+      console.log("🔄 Cart update event received");
+      fetchCartItemCount();
+    };
+
+    window.addEventListener('storage', handleCartUpdate);
+    window.addEventListener('cartUpdated', handleCartUpdate);
+
+    return () => {
+      window.removeEventListener('storage', handleCartUpdate);
+      window.removeEventListener('cartUpdated', handleCartUpdate);
+    };
+  }, [fetchCartItemCount]);
 
   const toggleMenu = async () => {
     const newMenuState = !isMenuOpen;
@@ -116,9 +160,46 @@ function Header() {
           {/* Logo */}
           <Link
             to="/"
-            className="text-2xl font-light tracking-[0.2em] hover:opacity-70 transition-opacity"
+            className="flex items-center gap-3 hover:opacity-70 transition-opacity group"
           >
-            MEN FASHION
+            {/* Minimalist Home Logo Icon */}
+            <svg
+              width="32"
+              height="32"
+              viewBox="0 0 32 32"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="transition-transform group-hover:scale-105"
+            >
+              {/* House Roof */}
+              <path
+                d="M4 16L16 6L28 16"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              {/* House Body */}
+              <path
+                d="M7 16V26H25V16"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              {/* Door */}
+              <path
+                d="M13 26V20H19V26"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+
+            <span className="text-2xl font-light tracking-[0.2em]">
+              S Essentials
+            </span>
           </Link>
 
           {/* Right Actions */}
@@ -185,6 +266,13 @@ function Header() {
                   d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
                 />
               </svg>
+
+              {/* Cart Item Count Badge */}
+              {cartItemCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-black text-white text-[10px] font-medium rounded-full h-5 w-5 flex items-center justify-center">
+                  {cartItemCount > 99 ? '99+' : cartItemCount}
+                </span>
+              )}
             </button>
 
             {/* Menu toggle */}
@@ -241,6 +329,17 @@ function Header() {
                   onClick={() => setIsMenuOpen(false)}
                 >
                   ADMIN DASHBOARD
+                </Link>
+              )}
+
+              {/* Order History - Show if user is logged in */}
+              {isLoggedIn && (
+                <Link
+                  to="/order-history"
+                  className="block w-full text-left py-4 border-b border-gray-800 text-sm font-light tracking-wider transition-all duration-300 text-gray-300 hover:text-white hover:bg-white/5 hover:px-10 uppercase"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  ĐƠN HÀNG CỦA TÔI
                 </Link>
               )}
 

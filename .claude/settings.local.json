@@ -1,7 +1,10 @@
 {
   "permissions": {
     "allow": [
-      "Read(//c/Users/ADMIN/Desktop/backend-main/BackToFront/src/main/java/likeUniquloWeb/service/**)"
+      "Read(//c/Users/ADMIN/Desktop/backend-main/BackToFront/src/main/java/likeUniquloWeb/service/**)",
+      "Read(//c/Users/ADMIN/Desktop/backend-main/BackToFront/src/main/java/likeUniquloWeb/dto/response/**)",
+      "Read(//c/Users/ADMIN/Desktop/backend-main/BackToFront/src/main/java/likeUniquloWeb/controller/**)",
+      "Read(//c/Users/ADMIN/Desktop/backend-main/BackToFront/src/main/java/likeUniquloWeb/**)"
     ],
     "deny": [],
     "ask": []

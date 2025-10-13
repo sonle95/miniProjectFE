@@ -152,32 +152,90 @@ function ProductDetailModal({ isOpen, onClose, productId }) {
           )}
 
           {/* Product Variants */}
-          {product.variants && product.variants.length > 0 && (
+          {product.productVariants && product.productVariants.length > 0 && (
             <div className="border-t border-gray-200 pt-8">
-              <h3 className="text-sm font-light uppercase tracking-wider text-gray-700 mb-4">Biến thể sản phẩm ({product.variants.length})</h3>
-              <div className="space-y-3">
-                {product.variants.map((variant, index) => (
-                  <div key={variant.id || index} className="border border-gray-200 p-4 hover:border-black transition-colors">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm font-light">
-                      <div>
-                        <span className="text-gray-500 text-xs uppercase tracking-wider">Màu:</span>
-                        <p className="mt-1">{variant.color || variant.colorName || '-'}</p>
-                      </div>
-                      <div>
-                        <span className="text-gray-500 text-xs uppercase tracking-wider">Size:</span>
-                        <p className="mt-1">{variant.size || variant.sizeName || '-'}</p>
-                      </div>
-                      <div>
-                        <span className="text-gray-500 text-xs uppercase tracking-wider">Tồn kho:</span>
-                        <p className="mt-1">{variant.stockQuantity ?? '-'}</p>
-                      </div>
-                      <div>
-                        <span className="text-gray-500 text-xs uppercase tracking-wider">Giá:</span>
-                        <p className="mt-1">{variant.price ? `${Number(variant.price).toLocaleString('vi-VN')}₫` : '-'}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+              <h3 className="text-sm font-light uppercase tracking-wider text-gray-700 mb-4">
+                Biến thể sản phẩm ({product.productVariants.length})
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm font-light">
+                  <thead>
+                    <tr className="border-b border-gray-200">
+                      <th className="text-left py-3 px-4 text-xs font-light uppercase tracking-wider text-gray-500">Màu sắc</th>
+                      <th className="text-left py-3 px-4 text-xs font-light uppercase tracking-wider text-gray-500">Size</th>
+                      <th className="text-right py-3 px-4 text-xs font-light uppercase tracking-wider text-gray-500">Tồn kho</th>
+                      <th className="text-left py-3 px-4 text-xs font-light uppercase tracking-wider text-gray-500">Trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {product.productVariants.map((variant, index) => {
+                      const stockQty = variant.stock?.quantity ?? 0;
+                      const isLowStock = stockQty > 0 && stockQty <= 10;
+                      const isOutOfStock = stockQty === 0;
+
+                      // Color mapping for string color names to hex codes
+                      const colorMap = {
+                        'black': '#000000',
+                        'white': '#FFFFFF',
+                        'red': '#FF0000',
+                        'blue': '#0000FF',
+                        'green': '#00FF00',
+                        'yellow': '#FFFF00',
+                        'pink': '#FFC0CB',
+                        'purple': '#800080',
+                        'orange': '#FFA500',
+                        'brown': '#8B4513',
+                        'gray': '#808080',
+                        'grey': '#808080',
+                        'navy': '#000080',
+                        'beige': '#F5F5DC',
+                        'khaki': '#F0E68C',
+                      };
+
+                      // Handle both string and object color
+                      let colorHex, colorName;
+                      if (typeof variant.color === 'string') {
+                        colorName = variant.color;
+                        colorHex = colorMap[variant.color.toLowerCase()] || '#ccc';
+                      } else {
+                        colorName = variant.color?.name || '-';
+                        colorHex = variant.color?.hexCode || variant.color?.hexaCode || '#ccc';
+                      }
+
+                      return (
+                        <tr key={variant.id || index} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-2">
+                              <div
+                                className="w-6 h-6 border border-gray-300 rounded-sm"
+                                style={{ backgroundColor: colorHex }}
+                                title={colorName}
+                              />
+                              <span className="capitalize">{colorName}</span>
+                            </div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs uppercase">{variant.size || '-'}</span>
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <span className={`font-medium ${isOutOfStock ? 'text-red-600' : isLowStock ? 'text-orange-600' : 'text-gray-900'}`}>
+                              {stockQty}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            {isOutOfStock ? (
+                              <span className="px-2 py-1 bg-red-100 text-red-700 text-xs uppercase tracking-wider">Hết hàng</span>
+                            ) : isLowStock ? (
+                              <span className="px-2 py-1 bg-orange-100 text-orange-700 text-xs uppercase tracking-wider">Sắp hết</span>
+                            ) : (
+                              <span className="px-2 py-1 bg-green-100 text-green-700 text-xs uppercase tracking-wider">Còn hàng</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}

@@ -193,7 +193,7 @@ function Slides() {
                       </td>
                       <td className="px-6 py-4">
                         <img
-                          src={slide.imgUrl}
+                          src={slide.imgUrl?.startsWith('http') ? slide.imgUrl : `http://localhost:8080${slide.imgUrl}`}
                           alt={slide.name || `Slide ID ${slide.id}`}
                           className="w-48 h-24 object-cover border border-gray-200"
                         />

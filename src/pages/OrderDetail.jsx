@@ -217,47 +217,92 @@ function OrderDetail({ orderId }) {
 
         {order.orderItems && order.orderItems.length > 0 ? (
           <div className="space-y-3">
-            {order.orderItems.map((item, index) => (
-              <div key={item.id || index} className="border border-gray-200 p-4">
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-xs font-light uppercase tracking-wider text-gray-500">
-                      Sản phẩm
-                    </span>
-                    <span className="font-light text-gray-900">
-                      {item.productName || "N/A"}
-                    </span>
-                  </div>
+            {order.orderItems.map((item, index) => {
+              // Color mapping for display
+              const colorMap = {
+                'black': '#000000',
+                'white': '#FFFFFF',
+                'red': '#FF0000',
+                'blue': '#0000FF',
+                'green': '#00FF00',
+                'yellow': '#FFFF00',
+                'pink': '#FFC0CB',
+                'purple': '#800080',
+                'orange': '#FFA500',
+                'brown': '#8B4513',
+                'gray': '#808080',
+                'grey': '#808080',
+                'navy': '#000080',
+                'beige': '#F5F5DC',
+                'khaki': '#F0E68C',
+              };
 
-                  {item.productVariant && (
+              const color = item.productVariant?.color || item.color || '-';
+              const colorHex = colorMap[color.toLowerCase()] || '#ccc';
+
+              return (
+                <div key={item.id || index} className="border border-gray-200 p-4">
+                  <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
                       <span className="text-xs font-light uppercase tracking-wider text-gray-500">
-                        Biến thể
+                        Sản phẩm
                       </span>
-                      <span className="font-light text-gray-700">
-                        {item.productVariant.color} / {item.productVariant.size}
+                      <span className="font-light text-gray-900">
+                        {item.productName || "N/A"}
                       </span>
                     </div>
-                  )}
 
-                  <div className="flex justify-between">
-                    <span className="text-xs font-light uppercase tracking-wider text-gray-500">
-                      Số lượng
-                    </span>
-                    <span className="font-light text-gray-900">x{item.quantity}</span>
-                  </div>
+                    <div className="flex justify-between">
+                      <span className="text-xs font-light uppercase tracking-wider text-gray-500">
+                        Mã sản phẩm
+                      </span>
+                      <span className="font-light text-gray-700 font-mono text-xs">
+                        {item.productSku || item.sku || "N/A"}
+                      </span>
+                    </div>
 
-                  <div className="flex justify-between pt-2 border-t border-gray-100">
-                    <span className="text-xs font-light uppercase tracking-wider text-gray-500">
-                      Giá
-                    </span>
-                    <span className="font-light text-gray-900">
-                      {formatCurrency(item.price)}₫
-                    </span>
+                    <div className="flex justify-between">
+                      <span className="text-xs font-light uppercase tracking-wider text-gray-500">
+                        Màu sắc
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <div
+                          className="w-5 h-5 border border-gray-300 rounded-sm"
+                          style={{ backgroundColor: colorHex }}
+                          title={color}
+                        />
+                        <span className="font-light text-gray-900 capitalize">{color}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-between">
+                      <span className="text-xs font-light uppercase tracking-wider text-gray-500">
+                        Kích thước
+                      </span>
+                      <span className="font-light text-gray-900">
+                        {item.productVariant?.size || item.size || "N/A"}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between">
+                      <span className="text-xs font-light uppercase tracking-wider text-gray-500">
+                        Số lượng
+                      </span>
+                      <span className="font-light text-gray-900">x{item.quantity}</span>
+                    </div>
+
+                    <div className="flex justify-between pt-2 border-t border-gray-100">
+                      <span className="text-xs font-light uppercase tracking-wider text-gray-500">
+                        Giá
+                      </span>
+                      <span className="font-light text-gray-900">
+                        {formatCurrency(item.price)}₫
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <p className="text-sm font-light text-gray-500 text-center py-4">

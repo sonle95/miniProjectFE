@@ -59,6 +59,9 @@ const CartManager = () => {
         message: "Thêm sản phẩm vào giỏ thành công!",
         type: "success"
       });
+
+      // Dispatch event to update cart count in Header
+      window.dispatchEvent(new Event('cartUpdated'));
     } catch (err) {
       console.error("Error adding item:", err);
       setNotification({
@@ -81,6 +84,9 @@ const CartManager = () => {
     try {
       const response = await axios.delete(`${API_BASE_URL}/remove/${cartItemId}`, getAuthHeaders());
       setCart(response.data || { cartItems: [] });
+
+      // Dispatch event to update cart count in Header
+      window.dispatchEvent(new Event('cartUpdated'));
     } catch (err) {
       console.error("Error removing item:", err);
       setNotification({
@@ -103,6 +109,9 @@ const CartManager = () => {
         getAuthHeaders()
       );
       setCart(response.data || { cartItems: [] });
+
+      // Dispatch event to update cart count in Header
+      window.dispatchEvent(new Event('cartUpdated'));
     } catch (err) {
       console.error("Error updating quantity:", err);
       setNotification({
@@ -129,6 +138,9 @@ const CartManager = () => {
     try {
       await axios.delete(`${API_BASE_URL}/clear`, getAuthHeaders());
       setCart({ cartItems: [] });
+
+      // Dispatch event to update cart count in Header
+      window.dispatchEvent(new Event('cartUpdated'));
     } catch (err) {
       console.error("Error clearing cart:", err);
       setNotification({

@@ -26,12 +26,16 @@ function PaymentCallback() {
 
         if (responseCode === "00") {
           // Thanh toán thành công
+          // Extract orderId from txnRef (format: orderId_timestamp)
+          const orderId = txnRef ? txnRef.split("_")[0] : null;
+
           setResult({
             status: "success",
             message: "Thanh toán thành công!",
             transactionNo,
             amount: parseInt(amount) / 100, // Convert back to VND
             txnRef,
+            orderId, // Thêm orderId để redirect
           });
         } else {
           // Thanh toán thất bại
@@ -149,7 +153,13 @@ function PaymentCallback() {
         {/* Buttons */}
         <div className="flex gap-3">
           <button
-            onClick={() => navigate("/orders")}
+            onClick={() => {
+              if (result.status === "success" && result.orderId) {
+                navigate(`/my-order/${result.orderId}`);
+              } else {
+                navigate("/order-history");
+              }
+            }}
             className="flex-1 h-12 border border-gray-300 text-xs font-light uppercase tracking-wider hover:border-black transition-colors"
           >
             Xem đơn hàng

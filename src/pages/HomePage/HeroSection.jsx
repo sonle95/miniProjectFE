@@ -7,11 +7,12 @@ const HeroSection = ({ onShopNowClick }) => {
   const [slides, setSlides] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     const fetchSlides = async () => {
       try {
-        const response = await axios.get("http://localhost:8080/slides"); 
+        const response = await axios.get("http://localhost:8080/slides");
         setSlides(response.data);
         setLoading(false);
       } catch (err) {
@@ -21,6 +22,17 @@ const HeroSection = ({ onShopNowClick }) => {
     };
     fetchSlides();
   }, []);
+
+  // Auto slide
+  useEffect(() => {
+    if (slides.length === 0 || isPaused) return;
+
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 5000); // Chuyển slide mỗi 5 giây
+
+    return () => clearInterval(interval);
+  }, [slides.length, isPaused]);
 
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % slides.length);
@@ -45,7 +57,11 @@ const HeroSection = ({ onShopNowClick }) => {
   }
 
   return (
-    <section className="relative w-full h-screen overflow-hidden bg-black">
+    <section
+      className="relative w-full h-screen overflow-hidden bg-black"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
       {/* Slides */}
       <div
         className="relative w-full h-full flex transition-transform duration-1000 ease-out"
@@ -54,9 +70,9 @@ const HeroSection = ({ onShopNowClick }) => {
         {slides.map((slide, idx) => (
           <article key={idx} className="w-full h-full flex-shrink-0 relative">
             <img
-              src={slide.imgUrl}
+              src={slide.imgUrl?.startsWith('http') ? slide.imgUrl : `http://localhost:8080${slide.imgUrl}`}
               alt={slide.title || `Slide ${idx + 1}`}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain"
             />
             {idx === currentSlide && (
               <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-black/20 via-transparent to-black/40">

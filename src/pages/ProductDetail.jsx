@@ -1,7 +1,7 @@
 // src/components/ProductDetail.jsx
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import Header from './HomePage/Header';
 import Footer from './HomePage/Footer';
 import NotificationModal from '../components/admin/NotificationModal';
@@ -10,6 +10,7 @@ import ConfirmModal from '../components/admin/ConfirmModal';
 function ProductDetail() {
   const params = useParams();
   const productId = params.productId ?? params.id;
+  const navigate = useNavigate();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -54,15 +55,6 @@ function ProductDetail() {
 
     fetchProduct();
   }, [productId]);
-
-  const getAuthHeaders = () => {
-    const token = localStorage.getItem('accessToken');
-    return {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    };
-  };
 
   // ====================== FETCH USER INFO ======================
   useEffect(() => {
@@ -235,7 +227,7 @@ function ProductDetail() {
       return;
     }
     try {
-      const res = await axios.post(
+      await axios.post(
         `http://localhost:8080/carts/add`,
         {
           productVariantId: selectedVariant.id,
@@ -251,11 +243,50 @@ function ProductDetail() {
         message: 'Đã thêm vào giỏ hàng!',
         type: 'success'
       });
+
+      // Dispatch event to update cart count in Header
+      window.dispatchEvent(new Event('cartUpdated'));
     } catch (err) {
       console.error('Add to cart error:', err);
       setNotification({
         show: true,
         message: `Không thể thêm vào giỏ: ${err.response?.data?.message || err.message}`,
+        type: 'error'
+      });
+    }
+  };
+
+  const handleBuyNow = async () => {
+    if (!selectedVariant) {
+      setNotification({
+        show: true,
+        message: 'Vui lòng chọn màu và size!',
+        type: 'error'
+      });
+      return;
+    }
+    try {
+      await axios.post(
+        `http://localhost:8080/carts/add`,
+        {
+          productVariantId: selectedVariant.id,
+          quantity,
+        },
+        {
+          headers: { Authorization: `Bearer ${localStorage.getItem('accessToken')}` },
+          withCredentials: true,
+        }
+      );
+
+      // Dispatch event to update cart count in Header
+      window.dispatchEvent(new Event('cartUpdated'));
+
+      navigate('/checkout');
+    } catch (err) {
+      console.error('Buy now error:', err);
+      setNotification({
+        show: true,
+        message: `Không thể mua: ${err.response?.data?.message || err.message}`,
         type: 'error'
       });
     }
@@ -413,7 +444,7 @@ function ProductDetail() {
 
               {/* Quantity & Add to Cart */}
               <div className="border-t border-gray-200 pt-8">
-                <div className="flex gap-4">
+                <div className="flex gap-4 mb-4">
                   <div className="border border-gray-300 flex items-center">
                     <button
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
@@ -442,6 +473,12 @@ function ProductDetail() {
                     Thêm vào giỏ
                   </button>
                 </div>
+                <button
+                  onClick={handleBuyNow}
+                  className="w-full h-12 border border-black text-black text-xs font-light uppercase tracking-wider hover:bg-black hover:text-white transition-colors"
+                >
+                  Mua ngay
+                </button>
               </div>
 
               {/* Description */}
