@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
+import { API_BASE_URL } from '../../config/api';
 const HeroSection = ({ onShopNowClick }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [slides, setSlides] = useState([]);
@@ -12,7 +13,7 @@ const HeroSection = ({ onShopNowClick }) => {
   useEffect(() => {
     const fetchSlides = async () => {
       try {
-        const response = await axios.get("http://localhost:8080/slides");
+        const response = await axios.get(`${API_BASE_URL}/slides`);
         setSlides(response.data);
         setLoading(false);
       } catch (err) {
@@ -70,7 +71,7 @@ const HeroSection = ({ onShopNowClick }) => {
         {slides.map((slide, idx) => (
           <article key={idx} className="w-full h-full flex-shrink-0 relative">
             <img
-              src={slide.imgUrl?.startsWith('http') ? slide.imgUrl : `http://localhost:8080${slide.imgUrl}`}
+              src={slide.imgUrl?.startsWith('http') ? slide.imgUrl : `${API_BASE_URL}${slide.imgUrl}`}
               alt={slide.title || `Slide ${idx + 1}`}
               className="w-full h-full object-contain"
             />

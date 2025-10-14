@@ -5,6 +5,7 @@ import Header from "./HomePage/Header";
 import Footer from "./HomePage/Footer";
 import { CheckCircle, Package, MapPin, CreditCard, Calendar } from "lucide-react";
 
+import { API_BASE_URL } from '../config/api';
 const formatCurrency = (value) => {
   const n = Number(value) || 0;
   return n.toLocaleString("vi-VN") + "₫";
@@ -17,7 +18,7 @@ function MyOrder() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const API_BASE_URL = "http://localhost:8080";
+  const API_BASE_URL = API_BASE_URL;
 
   const getAuthHeaders = () => {
     const token = localStorage.getItem("accessToken");

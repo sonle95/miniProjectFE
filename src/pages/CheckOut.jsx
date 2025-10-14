@@ -5,6 +5,7 @@ import Header from "./HomePage/Header";
 import Footer from "./HomePage/Footer";
 import { createVNPayPayment } from "./PaymentService";
 
+import { API_BASE_URL } from '../config/api';
 // Component thông báo tùy chỉnh
 const CustomMessage = ({ message, type, onClose }) => {
   if (!message) return null;
@@ -31,7 +32,7 @@ function Checkout() {
   const [isAddressConfirmed, setIsAddressConfirmed] = useState(false);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
 
-  const API_BASE_URL = "http://localhost:8080";
+  const API_BASE_URL = API_BASE_URL;
 
   const clearMessage = useCallback(() => setMessage({ text: null, type: "" }), []);
 
@@ -745,7 +746,7 @@ function Checkout() {
                   const imageUrl = item.imageUrl
                     ? item.imageUrl.startsWith("http")
                       ? item.imageUrl
-                      : `http://localhost:8080${item.imageUrl}`
+                      : `${API_BASE_URL}${item.imageUrl}`
                     : null;
 
                   return (

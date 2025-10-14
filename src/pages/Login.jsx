@@ -1,6 +1,7 @@
 import axios from "axios"
 import { useState } from "react"
 import { useNavigate, Link } from "react-router-dom"
+import { API_BASE_URL } from '../config/api'
 
 
 function Login(){
@@ -19,7 +20,7 @@ function Login(){
     const handlingSubmit = async(e) => {
       e.preventDefault();
       try {
-        const response = await axios.post("http://localhost:8080/auth/login", form);
+        const response = await axios.post(`${API_BASE_URL}/auth/login`, form);
 
 
         localStorage.setItem("accessToken", response.data.token);

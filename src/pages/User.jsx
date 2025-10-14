@@ -5,6 +5,7 @@ import NotificationModal from "../components/admin/NotificationModal";
 import ConfirmModal from "../components/admin/ConfirmModal";
 import { Users, Trash2, ChevronLeft, ChevronRight, Search, X, Shield, Plus, UserPlus, Power } from "lucide-react";
 
+import { API_BASE_URL } from '../config/api';
 function User() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -74,7 +75,7 @@ function User() {
   const fetchUser = useCallback(async () => {
     setLoading(true);
     try {
-      let url = `http://localhost:8080/users/page?page=${page}&size=${pageSize}`;
+      let url = `${API_BASE_URL}/users/page?page=${page}&size=${pageSize}`;
 
       // Thêm search keyword nếu có
       if (searchKeyword.trim()) {
@@ -125,7 +126,7 @@ function User() {
   // ========== FETCH AVAILABLE ROLES ==========
   const fetchAvailableRoles = useCallback(async () => {
     try {
-      const response = await axios.get("http://localhost:8080/roles", getAuthHeaders());
+      const response = await axios.get(`${API_BASE_URL}/roles`, getAuthHeaders());
       setAvailableRoles(response.data);
     } catch (error) {
       console.error("Error fetching roles:", error);
@@ -189,7 +190,7 @@ function User() {
 
     try {
       await axios.post(
-        "http://localhost:8080/users",
+        `${API_BASE_URL}/users`,
         {
           username: createUserForm.username,
           email: createUserForm.email,
@@ -243,7 +244,7 @@ function User() {
         : [...user.roles.map(r => r.name), roleName];
 
       await axios.put(
-        `http://localhost:8080/users/${userId}`,
+        `${API_BASE_URL}/users/${userId}`,
         {
           username: user.username,
           firstName: user.firstName,
@@ -293,7 +294,7 @@ function User() {
   const handlingDelete = async () => {
     const id = confirmDialog.userId;
     try {
-      await axios.delete(`http://localhost:8080/users/${id}`, getAuthHeaders());
+      await axios.delete(`${API_BASE_URL}/users/${id}`, getAuthHeaders());
       showNotification("success", "Thành công", "Xóa người dùng thành công!");
 
       // Nếu xóa item cuối cùng của trang và không phải trang đầu
@@ -320,7 +321,7 @@ function User() {
   const toggleActiveStatus = async (userId, currentStatus) => {
     try {
       await axios.patch(
-        `http://localhost:8080/users/${userId}/toggle-active`,
+        `${API_BASE_URL}/users/${userId}/toggle-active`,
         {},
         getAuthHeaders()
       );

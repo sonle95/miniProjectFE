@@ -2,6 +2,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import NotificationModal from "../components/admin/NotificationModal";
 
+import { API_BASE_URL } from '../config/api';
 function EditProduct({ productId, onClose, onSuccess }) {
   const [form, setForm] = useState({
     stockKeepingUnit: "",
@@ -36,7 +37,7 @@ function EditProduct({ productId, onClose, onSuccess }) {
 
     const fetchProduct = async () => {
       try {
-        const res = await axios.get(`http://localhost:8080/products/${productId}`, getAuthHeaders());
+        const res = await axios.get(`${API_BASE_URL}/products/${productId}`, getAuthHeaders());
 
         setForm({
           stockKeepingUnit: res.data.stockKeepingUnit || "",
@@ -81,7 +82,7 @@ function EditProduct({ productId, onClose, onSuccess }) {
 
     const fetchCategories = async () => {
       try {
-        const res = await axios.get("http://localhost:8080/categories", getAuthHeaders());
+        const res = await axios.get(`${API_BASE_URL}/categories`, getAuthHeaders());
         setCategories(res.data);
       } catch (err) {
         console.error("Error fetching categories:", err);
@@ -162,7 +163,7 @@ function EditProduct({ productId, onClose, onSuccess }) {
         },
       };
 
-      await axios.put(`http://localhost:8080/products/${productId}`, formData, config);
+      await axios.put(`${API_BASE_URL}/products/${productId}`, formData, config);
 
       setNotification({
         show: true,
@@ -414,7 +415,7 @@ function EditProduct({ productId, onClose, onSuccess }) {
                 {oldImages.map((img, index) => {
                   const imageUrl = img.url?.startsWith('http')
                     ? img.url
-                    : `http://localhost:8080${img.url}`;
+                    : `${API_BASE_URL}${img.url}`;
                   return (
                     <div key={img.id || index} className="relative group">
                       <img

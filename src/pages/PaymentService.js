@@ -1,7 +1,7 @@
 // Frontend service để gọi VNPay API
 import axios from "axios";
 
-const API_BASE_URL = "http://localhost:8080/api/payment";
+import { API_BASE_URL } from '../config/api';
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem("accessToken");
@@ -18,7 +18,7 @@ const getAuthHeaders = () => {
 export const createVNPayPayment = async (orderId, bankCode = null) => {
   try {
     const response = await axios.post(
-      `${API_BASE_URL}/create`,
+      `${API_BASE_URL}/api/payment/create`,
       {
         orderId,
         bankCode,
@@ -50,7 +50,7 @@ export const createVNPayPayment = async (orderId, bankCode = null) => {
 export const queryPaymentStatus = async (orderId) => {
   try {
     const response = await axios.get(
-      `${API_BASE_URL}/query/${orderId}`,
+      `${API_BASE_URL}/api/payment/query/${orderId}`,
       getAuthHeaders()
     );
     // Backend trả về Map trực tiếp

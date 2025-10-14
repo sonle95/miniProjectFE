@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 
+import { API_BASE_URL } from '../config/api';
 function EditCategory({ categoryId, onClose, onSuccess }) {
   const [form, setForm] = useState({
     name: "",
@@ -28,7 +29,7 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
     setLoading(true);
     try {
       const res = await axios.get(
-        `http://localhost:8080/categories/${categoryId}`,
+        `${API_BASE_URL}/categories/${categoryId}`,
         getAuthHeaders()
       );
       setForm({
@@ -53,7 +54,7 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
     setLoadingImages(true);
     try {
       const res = await axios.get(
-        `http://localhost:8080/categories/${categoryId}/available-images`,
+        `${API_BASE_URL}/categories/${categoryId}/available-images`,
         getAuthHeaders()
       );
       setAvailableImages(res.data);
@@ -76,7 +77,7 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
 
     try {
       await axios.put(
-        `http://localhost:8080/categories/${categoryId}`,
+        `${API_BASE_URL}/categories/${categoryId}`,
         form,
         getAuthHeaders()
       );
@@ -153,7 +154,7 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
                 src={
                   form.imageUrl.startsWith("http")
                     ? form.imageUrl
-                    : `http://localhost:8080${form.imageUrl}`
+                    : `${API_BASE_URL}${form.imageUrl}`
                 }
                 alt="Category preview"
                 className="w-32 h-32 object-cover border border-gray-200"
@@ -245,7 +246,7 @@ function EditCategory({ categoryId, onClose, onSuccess }) {
                         src={
                           imageUrl.startsWith("http")
                             ? imageUrl
-                            : `http://localhost:8080${imageUrl}`
+                            : `${API_BASE_URL}${imageUrl}`
                         }
                         alt={`Product ${idx}`}
                         className="w-full h-24 object-cover"

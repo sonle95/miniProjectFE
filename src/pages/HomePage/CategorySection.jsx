@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
+import { API_BASE_URL } from '../../config/api';
 const CategorySection = () => {
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
@@ -10,7 +11,7 @@ const CategorySection = () => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await axios.get("http://localhost:8080/categories");
+        const response = await axios.get(`${API_BASE_URL}/categories`);
         setCategories(response.data);
         setLoading(false);
       } catch (err) {
@@ -70,7 +71,7 @@ const CategorySection = () => {
                     src={
                       category.imageUrl.startsWith("http")
                         ? category.imageUrl
-                        : `http://localhost:8080${category.imageUrl}`
+                        : `${API_BASE_URL}${category.imageUrl}`
                     }
                     alt={category.name}
                     className="w-full h-full object-cover transition-all duration-700 group-hover:scale-105"

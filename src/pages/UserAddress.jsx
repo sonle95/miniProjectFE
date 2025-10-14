@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { MapPin, Search, X, ChevronLeft, ChevronRight } from "lucide-react";
 
+import { API_BASE_URL } from '../config/api';
 function UserAddress() {
   const [addresses, setAddresses] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -28,7 +29,7 @@ function UserAddress() {
   const fetchAddresses = useCallback(async () => {
     setLoading(true);
     try {
-      let url = `http://localhost:8080/addresses/page?page=${page}&size=${pageSize}`;
+      let url = `${API_BASE_URL}/addresses/page?page=${page}&size=${pageSize}`;
 
       // Thêm search keyword nếu có
       if (searchKeyword.trim()) {

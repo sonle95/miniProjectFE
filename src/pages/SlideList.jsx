@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
+import { API_BASE_URL } from '../config/api';
 function SlideList() {
     const [slides, setSlides] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -12,7 +13,7 @@ function SlideList() {
 
     const fetchSlides = async () => {
         try {
-            const response = await axios.get("http://localhost:8080/slides");
+            const response = await axios.get(`${API_BASE_URL}/slides`);
             setSlides(response.data);
             setLoading(false);
         } catch (err) {
@@ -27,7 +28,7 @@ function SlideList() {
 
     const handLingDelete = async (id) => {
         try {
-            await axios.delete(`http://localhost:8080/slides/${id}`);
+            await axios.delete(`${API_BASE_URL}/slides/${id}`);
             fetchSlides(); // Refresh the list after successful deletion
         } catch (err) {
             console.error("Failed to delete slide:", err);
@@ -66,7 +67,7 @@ function SlideList() {
                         <tr key={slide.id}>
                             <td>{slide.id}</td>
                             <td>
-                                <img src={slide.imgUrl?.startsWith('http') ? slide.imgUrl : `http://localhost:8080${slide.imgUrl}`} alt={slide.title} style={{ width: "100px", height: "auto" }} />
+                                <img src={slide.imgUrl?.startsWith('http') ? slide.imgUrl : `${API_BASE_URL}${slide.imgUrl}`} alt={slide.title} style={{ width: "100px", height: "auto" }} />
                             </td>
                             <td>{slide.title}</td>
                             <td>{slide.active ? "Yes" : "No"}</td>

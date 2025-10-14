@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
+import { API_BASE_URL } from '../config/api';
 function UserDetail({ id }) {
   const [user, setUser] = useState({});
   const [addresses, setAddresses] = useState([]);
@@ -17,7 +18,7 @@ function UserDetail({ id }) {
   // Lấy thông tin user
   const fetchUser = async () => {
     try {
-      const response = await axios.get(`http://localhost:8080/users/${id}`, getAuthHeaders());
+      const response = await axios.get(`${API_BASE_URL}/users/${id}`, getAuthHeaders());
       setUser(response.data);
     } catch (error) {
       console.error("❌ Lỗi khi lấy user:", error);
@@ -27,7 +28,7 @@ function UserDetail({ id }) {
   // Lấy danh sách địa chỉ của user
   const fetchAddresses = async () => {
     try {
-      const response = await axios.get(`http://localhost:8080/addresses/user/${id}`, getAuthHeaders());
+      const response = await axios.get(`${API_BASE_URL}/addresses/user/${id}`, getAuthHeaders());
       setAddresses(response.data);
     } catch (error) {
       console.error("❌ Lỗi khi lấy địa chỉ:", error);

@@ -8,6 +8,7 @@ import NotificationModal from "../components/admin/NotificationModal";
 import ConfirmModal from "../components/admin/ConfirmModal";
 import { Edit2, Trash2, Eye } from "lucide-react";
 
+import { API_BASE_URL } from '../config/api';
 function Product() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -40,7 +41,7 @@ function Product() {
   // ========== FETCH CATEGORIES ==========
   const fetchCategories = useCallback(async () => {
     try {
-      const res = await axios.get("http://localhost:8080/categories", getAuthHeaders());
+      const res = await axios.get(`${API_BASE_URL}/categories`, getAuthHeaders());
       const categoryOptions = [
         { id: 0, name: "Tất cả", nameValue: "all" },
         ...res.data.map((cat) => ({
@@ -59,7 +60,7 @@ function Product() {
     async (page, keyword, category) => {
       setLoading(true);
       try {
-        let url = `http://localhost:8080/products/page?page=${page}&size=${pageSize}`;
+        let url = `${API_BASE_URL}/products/page?page=${page}&size=${pageSize}`;
 
         if (keyword.trim() !== "") {
           url += `&keyword=${encodeURIComponent(keyword)}`;
@@ -115,7 +116,7 @@ function Product() {
     setConfirmModal({ show: false, productId: null });
 
     try {
-      await axios.delete(`http://localhost:8080/products/${id}`, getAuthHeaders());
+      await axios.delete(`${API_BASE_URL}/products/${id}`, getAuthHeaders());
 
       if (products.length === 1 && currentPage > 0) {
         const newPage = currentPage - 1;
@@ -186,7 +187,7 @@ function Product() {
       render: (item) =>
         item.urls && item.urls.length > 0 ? (
           <img
-            src={item.urls[0]?.startsWith('http') ? item.urls[0] : `http://localhost:8080${item.urls[0]}`}
+            src={item.urls[0]?.startsWith('http') ? item.urls[0] : `${API_BASE_URL}${item.urls[0]}`}
             alt={item.name}
             className="w-16 h-16 object-cover bg-gray-100"
             onError={(e) => {

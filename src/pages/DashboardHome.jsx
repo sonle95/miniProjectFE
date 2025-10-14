@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { API_BASE_URL } from '../config/api';
 import { Bar, Line, Pie, Doughnut } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -41,7 +42,7 @@ function DashboardHome() {
   const [topUsers, setTopUsers] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const baseURL = "http://localhost:8080/statistics";
+  const baseURL = `${API_BASE_URL}/statistics`;
 
   useEffect(() => {
     const fetchData = async () => {

@@ -6,6 +6,7 @@ import NotificationModal from "../components/admin/NotificationModal";
 import ConfirmModal from "../components/admin/ConfirmModal";
 import { Edit2, Trash2, Search, ChevronLeft, ChevronRight } from "lucide-react";
 
+import { API_BASE_URL } from '../config/api';
 function Category() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -49,7 +50,7 @@ function Category() {
   const getAllCategories = useCallback(async () => {
     setLoading(true);
     try {
-      let url = `http://localhost:8080/categories/page?page=${page}&size=${pageSize}`;
+      let url = `${API_BASE_URL}/categories/page?page=${page}&size=${pageSize}`;
 
       if (searchKeyword.trim()) {
         url += `&keySearch=${encodeURIComponent(searchKeyword.trim())}`;
@@ -116,7 +117,7 @@ function Category() {
     const id = confirmDialog.categoryId;
     try {
       await axios.delete(
-        `http://localhost:8080/categories/${id}`,
+        `${API_BASE_URL}/categories/${id}`,
         getAuthHeaders()
       );
       showNotification("success", "Thành công", "Xóa danh mục thành công!");

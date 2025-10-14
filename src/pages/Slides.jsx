@@ -5,6 +5,7 @@ import NotificationModal from "../components/admin/NotificationModal";
 import ConfirmModal from "../components/admin/ConfirmModal";
 import { Image, Trash2, Plus, X } from "lucide-react";
 
+import { API_BASE_URL } from '../config/api';
 function Slides() {
   const [slides, setSlides] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -46,7 +47,7 @@ function Slides() {
   const fetchSlides = async () => {
     setLoading(true);
     try {
-      const res = await axios.get("http://localhost:8080/slides", getAuthHeaders());
+      const res = await axios.get(`${API_BASE_URL}/slides`, getAuthHeaders());
       setSlides(res.data);
     } catch (err) {
       console.error("Error fetching slides:", err);
@@ -68,7 +69,7 @@ function Slides() {
   const handleDelete = async () => {
     const { slideId, slideName } = confirmDialog;
     try {
-      await axios.delete(`http://localhost:8080/slides/show/${slideId}`, getAuthHeaders());
+      await axios.delete(`${API_BASE_URL}/slides/show/${slideId}`, getAuthHeaders());
       showNotification("success", "Thành công", `Xóa slide "${slideName || slideId}" thành công!`);
       setSlides((prev) => prev.filter((slide) => slide.id !== slideId));
     } catch (err) {
@@ -193,7 +194,7 @@ function Slides() {
                       </td>
                       <td className="px-6 py-4">
                         <img
-                          src={slide.imgUrl?.startsWith('http') ? slide.imgUrl : `http://localhost:8080${slide.imgUrl}`}
+                          src={slide.imgUrl?.startsWith('http') ? slide.imgUrl : `${API_BASE_URL}${slide.imgUrl}`}
                           alt={slide.name || `Slide ID ${slide.id}`}
                           className="w-48 h-24 object-cover border border-gray-200"
                         />

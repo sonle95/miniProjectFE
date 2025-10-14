@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import axios from "axios";
 import { Upload, Check, AlertCircle } from "lucide-react";
+import { API_BASE_URL } from '../config/api';
 
 function UploadSlide({ onUploadSuccess }) {
   const [files, setFiles] = useState([]);
@@ -38,7 +39,7 @@ function UploadSlide({ onUploadSuccess }) {
     });
 
     try {
-      const res = await axios.post("http://localhost:8080/slides/upload", formData, getAuthHeaders());
+      const res = await axios.post(`${API_BASE_URL}/slides/upload`, formData, getAuthHeaders());
 
       setMessage(`Upload thành công! Đã tải lên ${res.data.length} ảnh.`);
       setMessageType("success");

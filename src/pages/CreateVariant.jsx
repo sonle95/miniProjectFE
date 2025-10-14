@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 
+import { API_BASE_URL } from '../config/api';
 function CreateVariant({ onClose, onSuccess, getAuthHeaders }) {
   const [form, setForm] = useState({
     productId: "",
@@ -15,7 +16,7 @@ function CreateVariant({ onClose, onSuccess, getAuthHeaders }) {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await axios.get("http://localhost:8080/products", getAuthHeaders());
+        const res = await axios.get(`${API_BASE_URL}/products`, getAuthHeaders());
         setProducts(res.data);
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -32,7 +33,7 @@ function CreateVariant({ onClose, onSuccess, getAuthHeaders }) {
       return;
     }
     try {
-      await axios.post("http://localhost:8080/variants", form, getAuthHeaders());
+      await axios.post(`${API_BASE_URL}/variants`, form, getAuthHeaders());
       onSuccess();
     } catch (error) {
       console.error("Error creating variant:", error);

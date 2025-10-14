@@ -2,6 +2,7 @@ import axios from "axios";
 import { useState, useEffect } from "react";
 import NotificationModal from "../components/admin/NotificationModal";
 
+import { API_BASE_URL } from '../config/api';
 function AddProduct({ onClose, onSuccess }) {
   const getAuthHeaders = () => {
     const token = localStorage.getItem("accessToken");
@@ -37,7 +38,7 @@ function AddProduct({ onClose, onSuccess }) {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await axios.get("http://localhost:8080/categories", getAuthHeaders());
+        const res = await axios.get(`${API_BASE_URL}/categories`, getAuthHeaders());
         setCategories(res.data);
       } catch (err) {
         console.error("Error fetching categories:", err);
@@ -100,7 +101,7 @@ function AddProduct({ onClose, onSuccess }) {
         },
       };
 
-      await axios.post("http://localhost:8080/products", formData, config);
+      await axios.post(`${API_BASE_URL}/products`, formData, config);
 
       setNotification({
         show: true,

@@ -7,7 +7,7 @@ import Footer from "./HomePage/Footer";
 import NotificationModal from "../components/admin/NotificationModal";
 import ConfirmModal from "../components/admin/ConfirmModal";
 
-const API_BASE_URL = "http://localhost:8080/carts";
+import { API_BASE_URL } from '../config/api';
 
 const CartManager = () => {
   const [cart, setCart] = useState({ cartItems: [] });
@@ -31,7 +31,7 @@ const CartManager = () => {
         setError("Bạn chưa đăng nhập. Vui lòng đăng nhập.");
         return;
       }
-      const response = await axios.get(API_BASE_URL, getAuthHeaders());
+      const response = await axios.get(`${API_BASE_URL}/carts`, getAuthHeaders());
       setCart(response.data || { cartItems: [] });
       setError(null);
     } catch (err) {
@@ -49,7 +49,7 @@ const CartManager = () => {
   const addItemToCart = async (productVariantId, quantity) => {
     try {
       const response = await axios.post(
-        `${API_BASE_URL}/add`,
+        `${API_BASE_URL}/carts/add`,
         { productVariantId, quantity },
         getAuthHeaders()
       );
@@ -82,7 +82,7 @@ const CartManager = () => {
 
   const removeItemFromCart = async (cartItemId) => {
     try {
-      const response = await axios.delete(`${API_BASE_URL}/remove/${cartItemId}`, getAuthHeaders());
+      const response = await axios.delete(`${API_BASE_URL}/carts/remove/${cartItemId}`, getAuthHeaders());
       setCart(response.data || { cartItems: [] });
 
       // Dispatch event to update cart count in Header
@@ -104,7 +104,7 @@ const CartManager = () => {
     }
     try {
       const response = await axios.put(
-        `${API_BASE_URL}/update-quantity/${cartItemId}/${newQuantity}`,
+        `${API_BASE_URL}/carts/update-quantity/${cartItemId}/${newQuantity}`,
         null,
         getAuthHeaders()
       );
@@ -136,7 +136,7 @@ const CartManager = () => {
 
   const clearCart = async () => {
     try {
-      await axios.delete(`${API_BASE_URL}/clear`, getAuthHeaders());
+      await axios.delete(`${API_BASE_URL}/carts/clear`, getAuthHeaders());
       setCart({ cartItems: [] });
 
       // Dispatch event to update cart count in Header
@@ -232,7 +232,7 @@ const CartManager = () => {
                 if (rawUrl) {
                   imageUrl = rawUrl.startsWith('http')
                     ? rawUrl
-                    : `http://localhost:8080${rawUrl}`;
+                    : `${API_BASE_URL}${rawUrl}`;
                 }
 
                 return (

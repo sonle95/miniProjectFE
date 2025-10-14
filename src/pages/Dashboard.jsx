@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { jwtDecode } from "jwt-decode";
 import axios from "axios";
 import ConfirmModal from "../components/admin/ConfirmModal";
+import { API_BASE_URL } from '../config/api';
 import {
   Menu,
   Home,
@@ -105,7 +106,7 @@ function Dashboard() {
   const fetchNotifications = async () => {
     try {
       const token = localStorage.getItem("accessToken");
-      const response = await axios.get("http://localhost:8080/api/notifications?limit=10", {
+      const response = await axios.get(`${API_BASE_URL}/api/notifications?limit=10`, {
         headers: { Authorization: `Bearer ${token}` }
       });
 

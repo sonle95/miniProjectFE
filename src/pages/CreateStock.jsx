@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useEffect, useState, useCallback } from "react";
 
+import { API_BASE_URL } from '../config/api';
 function CreateStock({ onClose, onSuccess }) {
   const [form, setForm] = useState({
     quantity: "",
@@ -25,7 +26,7 @@ function CreateStock({ onClose, onSuccess }) {
     const fetchVariants = async () => {
       try {
         setLoading(true);
-        const res = await axios.get("http://localhost:8080/variants", getAuthHeaders());
+        const res = await axios.get(`${API_BASE_URL}/variants`, getAuthHeaders());
         setVariants(res.data);
       } catch (error) {
         console.error("Error fetching variants:", error);
@@ -50,7 +51,7 @@ function CreateStock({ onClose, onSuccess }) {
     };
 
     try {
-      await axios.post("http://localhost:8080/stocks", payload, getAuthHeaders());
+      await axios.post(`${API_BASE_URL}/stocks`, payload, getAuthHeaders());
       onSuccess();
     } catch (error) {
       console.error("Error creating stock:", error);

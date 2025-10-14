@@ -4,6 +4,7 @@ import NotificationModal from "../components/admin/NotificationModal";
 import ConfirmModal from "../components/admin/ConfirmModal";
 import { Key, Trash2, Edit, Plus, X, Search } from "lucide-react";
 
+import { API_BASE_URL } from '../config/api';
 function PermissionManagement() {
   const [permissions, setPermissions] = useState([]);
   const [filteredPermissions, setFilteredPermissions] = useState([]);
@@ -52,7 +53,7 @@ function PermissionManagement() {
   const fetchPermissions = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await axios.get("http://localhost:8080/permissions", getAuthHeaders());
+      const response = await axios.get(`${API_BASE_URL}/permissions`, getAuthHeaders());
       setPermissions(response.data);
       setFilteredPermissions(response.data);
     } catch (error) {
@@ -130,7 +131,7 @@ function PermissionManagement() {
       } else {
         // Create
         await axios.post(
-          "http://localhost:8080/permissions",
+          `${API_BASE_URL}/permissions`,
           formData,
           getAuthHeaders()
         );
@@ -160,7 +161,7 @@ function PermissionManagement() {
   const handleDelete = async () => {
     const permissionName = confirmDialog.permissionName;
     try {
-      await axios.delete(`http://localhost:8080/permissions/${permissionName}`, getAuthHeaders());
+      await axios.delete(`${API_BASE_URL}/permissions/${permissionName}`, getAuthHeaders());
       showNotification("success", "Thành công", "Xóa permission thành công!");
       fetchPermissions();
     } catch (error) {

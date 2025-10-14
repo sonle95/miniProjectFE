@@ -6,6 +6,7 @@ import NotificationModal from "../components/admin/NotificationModal";
 import ConfirmModal from "../components/admin/ConfirmModal";
 import { Edit2, Trash2, ChevronLeft, ChevronRight, Package } from "lucide-react";
 
+import { API_BASE_URL } from '../config/api';
 function Stock() {
   const [stocks, setStocks] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -56,7 +57,7 @@ function Stock() {
     setLoading(true);
     try {
       const res = await axios.get(
-        `http://localhost:8080/stocks/page?page=${page}&size=${pageSize}&sortDir=${sortDir}`,
+        `${API_BASE_URL}/stocks/page?page=${page}&size=${pageSize}&sortDir=${sortDir}`,
         getAuthHeaders()
       );
 
@@ -121,7 +122,7 @@ function Stock() {
   const handlingDelete = async () => {
     const id = confirmDialog.stockId;
     try {
-      await axios.delete(`http://localhost:8080/stocks/${id}`, getAuthHeaders());
+      await axios.delete(`${API_BASE_URL}/stocks/${id}`, getAuthHeaders());
       showNotification("success", "Thành công", "Xóa kho hàng thành công!");
 
       // Nếu xóa item cuối cùng của trang và không phải trang đầu

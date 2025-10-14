@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
+import { API_BASE_URL } from '../../config/api';
 function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [categories, setCategories] = useState([]);
@@ -31,7 +32,7 @@ function Header() {
     try {
       const token = localStorage.getItem("accessToken");
       if (token) {
-        const response = await axios.get("http://localhost:8080/carts", {
+        const response = await axios.get(`${API_BASE_URL}/carts`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -108,7 +109,7 @@ function Header() {
     if (newMenuState && categories.length === 0) {
       try {
         setLoading(true);
-        const res = await axios.get("http://localhost:8080/categories");
+        const res = await axios.get(`${API_BASE_URL}/categories`);
         setCategories(res.data);
       } catch (err) {
         console.error("Lỗi khi fetch categories:", err);
@@ -135,7 +136,7 @@ function Header() {
   const handleLogout = async () => {
     try {
       const refreshToken = localStorage.getItem("refreshToken");
-      await axios.post("http://localhost:8080/auth/logout", {
+      await axios.post(`${API_BASE_URL}/auth/logout`, {
         refreshToken: refreshToken,
       });
 

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
+import { API_BASE_URL } from '../config/api';
 function Logout() {
   const navigate = useNavigate();
 
@@ -12,7 +13,7 @@ function Logout() {
         console.log("Refresh token gửi đi:", refreshToken);
   
         if (refreshToken) {
-          await axios.post("http://localhost:8080/auth/logout",
+          await axios.post(`${API_BASE_URL}/auth/logout`,
             { refreshToken },
             { headers: { "Content-Type": "application/json" } }
           );

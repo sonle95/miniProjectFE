@@ -2,6 +2,7 @@ import axios from "axios";
 import { useState } from "react";
 import { Upload, Check, AlertCircle, X } from "lucide-react";
 
+import { API_BASE_URL } from '../config/api';
 function UploadImages({ onSuccess, onClose }) {
   const [files, setFiles] = useState([]);
   const [message, setMessage] = useState("");
@@ -29,8 +30,12 @@ function UploadImages({ onSuccess, onClose }) {
     formData.append("productId", productId);
 
     try {
-      await axios.post("http://localhost:8080/images/upload", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
+      const token = localStorage.getItem("accessToken");
+      await axios.post(`${API_BASE_URL}/images/upload`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          "Authorization": `Bearer ${token}`
+        },
       });
       setMessage("Upload thành công!");
       setMessageType("success");

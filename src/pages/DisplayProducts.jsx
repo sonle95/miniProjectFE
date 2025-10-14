@@ -3,6 +3,7 @@ import axios from "axios";
 import { Link } from "react-router-dom";
 import Header from "./HomePage/Header";
 import Footer from "./HomePage/Footer";
+import { API_BASE_URL } from '../config/api';
 
 function DisplayProducts() {
   const [products, setProducts] = useState([]);
@@ -30,7 +31,7 @@ function DisplayProducts() {
     async (page, keyword) => {
       setLoading(true);
       try {
-        let url = `http://localhost:8080/products/pageable?page=${page}&size=${pageSize}`;
+        let url = `${API_BASE_URL}/products/pageable?page=${page}&size=${pageSize}`;
         if (keyword.trim() !== "") {
           url += `&keyword=${encodeURIComponent(keyword)}`;
         }
@@ -116,39 +117,72 @@ function DisplayProducts() {
           ) : (
             <>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 lg:gap-12 mb-16">
-                {products.map((p) => (
-                  <article key={p.id} className="group">
-                    <Link to={`/products/${p.id}`}>
-                      {/* Product Image */}
-                      <div className="relative aspect-[3/4] overflow-hidden mb-4 bg-gray-100">
-                        {p.urls && p.urls.length > 0 ? (
-                          <img
-                            src={p.urls[0]?.startsWith('http') ? p.urls[0] : `http://localhost:8080${p.urls[0]}`}
-                            alt={p.name}
-                            className="w-full h-full object-cover transition-all duration-700 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
+                {products.map((p) => {
+                  // Check if product is out of stock
+                  const isOutOfStock = p.productVariants?.every(variant =>
+                    !variant.stock || variant.stock.quantity === 0
+                  ) ?? false;
+
+                  // Get image URL - prioritize urls array, fallback to images array
+                  const imageUrl = p.urls && p.urls.length > 0
+                    ? (p.urls[0]?.startsWith('http') ? p.urls[0] : `${API_BASE_URL}${p.urls[0]}`)
+                    : (p.images && p.images.length > 0
+                      ? (p.images[0].url?.startsWith('http') ? p.images[0].url : `${API_BASE_URL}${p.images[0].url}`)
+                      : null);
+
+                  return (
+                    <article key={p.id} className="group">
+                      <Link to={`/products/${p.id}`} className={isOutOfStock ? 'pointer-events-none' : ''}>
+                        {/* Product Image */}
+                        <div className="relative aspect-[3/4] overflow-hidden mb-4 bg-gray-80">
+                          {imageUrl ? (
+                            <img
+                              src={imageUrl}
+                              alt={p.name}
+                              onError={(e) => {
+                                // Fallback to placeholder if image fails to load
+                                e.target.style.display = 'none';
+                                e.target.nextElementSibling.style.display = 'flex';
+                              }}
+                              className={`w-full h-full object-cover transition-all duration-700 ${
+                                isOutOfStock ? 'opacity-40 group-hover:scale-100' : 'group-hover:scale-105'
+                              }`}
+                            />
+                          ) : null}
+                          <div className={`w-full h-full flex items-center justify-center ${imageUrl ? 'hidden' : ''}`}>
                             <svg className="w-16 h-16 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                           </div>
-                        )}
-                        <div className="absolute inset-0 bg-black opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
-                      </div>
+                          {isOutOfStock && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-white/30">
+                              <span className="px-6 py-2 bg-black text-white text-xs font-light uppercase tracking-wider">
+                                Hết hàng
+                              </span>
+                            </div>
+                          )}
+                          {!isOutOfStock && (
+                            <div className="absolute inset-0 bg-black opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
+                          )}
+                        </div>
 
-                      {/* Product Info */}
-                      <div className="space-y-1">
-                        <h3 className="text-sm font-light tracking-wide group-hover:translate-x-1 transition-transform duration-300">
-                          {p.name}
-                        </h3>
-                        <p className="text-sm text-gray-600 font-light">
-                          {p.price?.toLocaleString('vi-VN')}₫
-                        </p>
-                      </div>
-                    </Link>
-                  </article>
-                ))}
+                        {/* Product Info */}
+                        <div className="space-y-1">
+                          <h3 className={`text-sm font-light tracking-wide transition-transform duration-300 ${
+                            isOutOfStock ? 'text-gray-400' : 'group-hover:translate-x-1'
+                          }`}>
+                            {p.name}
+                          </h3>
+                          <p className={`text-sm font-light ${
+                            isOutOfStock ? 'text-gray-400' : 'text-gray-600'
+                          }`}>
+                            {p.price?.toLocaleString('vi-VN')}₫
+                          </p>
+                        </div>
+                      </Link>
+                    </article>
+                  );
+                })}
               </div>
 
               {/* Pagination */}

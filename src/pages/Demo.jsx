@@ -26,7 +26,7 @@
 //     <div className="relative h-40 w-full mb-3 group">
 //       {/* Main Image */}
 //       <img
-//         src={`http://localhost:8080${urls[currentIndex]}`}
+//         src={`${API_BASE_URL}${urls[currentIndex]}`}
 //         alt={`${productName}-${currentIndex}`}
 //         className="h-full w-full object-cover rounded-md"
 //       />
@@ -90,7 +90,7 @@
 //   useEffect(() => {
 //     const fetchCategories = async () => {
 //       try {
-//         const res = await axios.get("http://localhost:8080/categories");
+//         const res = await axios.get(`${API_BASE_URL}/categories");
 //         setCategories(res.data);
 //       } catch (err) {
 //         console.error("Error fetching categories:", err);
@@ -106,7 +106,7 @@
 
 //   const fetchAllProducts = async () => {
 //     try {
-//       const res = await axios.get("http://localhost:8080/products");
+//       const res = await axios.get(`${API_BASE_URL}/products");
 //       setProducts(res.data);
 //       setSelectedCategory(null); // reset selection
 //     } catch (err) {
@@ -118,7 +118,7 @@
 //   const fetchProductsByCategory = async (cat) => {
 //     try {
 //       const res = await axios.get(
-//         `http://localhost:8080/products/category/${cat.name}`
+//         `${API_BASE_URL}/products/category/${cat.name}`
 //       );
 //       setProducts(res.data);
 //       setSelectedCategory(cat.id); // set lại selectedCategory theo id

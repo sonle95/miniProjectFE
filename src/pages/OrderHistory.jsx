@@ -5,6 +5,7 @@ import Header from "./HomePage/Header";
 import Footer from "./HomePage/Footer";
 import { Package, Calendar, Eye, ChevronLeft, ChevronRight } from "lucide-react";
 
+import { API_BASE_URL } from '../config/api';
 const formatCurrency = (value) => {
   const n = Number(value) || 0;
   return n.toLocaleString("vi-VN") + "₫";
@@ -22,7 +23,7 @@ function OrderHistory() {
   const [totalElements, setTotalElements] = useState(0);
   const pageSize = 10;
 
-  const API_BASE_URL = "http://localhost:8080";
+  const API_BASE_URL = API_BASE_URL;
 
   const getAuthHeaders = () => {
     const token = localStorage.getItem("accessToken");

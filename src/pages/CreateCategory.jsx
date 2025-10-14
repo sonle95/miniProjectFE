@@ -1,6 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 
+import { API_BASE_URL } from '../config/api';
 function CreateCategory({ onClose, onSuccess }) {
   const [form, setForm] = useState({
     name: "",
@@ -27,7 +28,7 @@ function CreateCategory({ onClose, onSuccess }) {
 
     try {
       await axios.post(
-        "http://localhost:8080/categories",
+        `${API_BASE_URL}/categories`,
         form,
         getAuthHeaders()
       );
@@ -93,7 +94,7 @@ function CreateCategory({ onClose, onSuccess }) {
                 src={
                   form.imageUrl.startsWith("http")
                     ? form.imageUrl
-                    : `http://localhost:8080${form.imageUrl}`
+                    : `${API_BASE_URL}${form.imageUrl}`
                 }
                 alt="Category preview"
                 className="w-32 h-32 object-cover border border-gray-200"

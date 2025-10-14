@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
+import { API_BASE_URL } from '../config/api';
 function EditVariant({ id, onClose, onSuccess, getAuthHeaders }) {
   const [form, setForm] = useState({
     productId: "",
@@ -20,7 +21,7 @@ function EditVariant({ id, onClose, onSuccess, getAuthHeaders }) {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await axios.get("http://localhost:8080/products", getAuthHeaders());
+        const res = await axios.get(`${API_BASE_URL}/products`, getAuthHeaders());
         setProducts(res.data);
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -39,7 +40,7 @@ function EditVariant({ id, onClose, onSuccess, getAuthHeaders }) {
       setLoading(true);
       try {
         const res = await axios.get(
-          `http://localhost:8080/variants/${id}`,
+          `${API_BASE_URL}/variants/${id}`,
           getAuthHeaders()
         );
         setForm(res.data);
@@ -62,7 +63,7 @@ function EditVariant({ id, onClose, onSuccess, getAuthHeaders }) {
 
     try {
       await axios.put(
-        `http://localhost:8080/variants/${id}`,
+        `${API_BASE_URL}/variants/${id}`,
         form,
         getAuthHeaders()
       );

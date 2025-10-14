@@ -5,6 +5,7 @@ import EditVariant from "./EditVariant";
 import NotificationModal from "../components/admin/NotificationModal";
 import ConfirmModal from "../components/admin/ConfirmModal";
 import { Edit2, Trash2, ChevronLeft, ChevronRight, Boxes } from "lucide-react";
+import { API_BASE_URL } from '../config/api.js';
 
 function Variant() {
   const [variants, setVariants] = useState([]);
@@ -58,7 +59,7 @@ function Variant() {
     setLoading(true);
     try {
       const res = await axios.get(
-        `http://localhost:8080/variants/page?page=${page}&size=${pageSize}&sortDir=${sortDir}`,
+        `${API_BASE_URL}/variants/page?page=${page}&size=${pageSize}&sortDir=${sortDir}`,
         getAuthHeaders()
       );
 
@@ -118,7 +119,7 @@ function Variant() {
   const handlingDelete = async () => {
     const id = confirmDialog.variantId;
     try {
-      await axios.delete(`http://localhost:8080/variants/${id}`, getAuthHeaders());
+      await axios.delete(`${API_BASE_URL}/variants/${id}`, getAuthHeaders());
       showNotification("success", "Thành công", "Xóa biến thể thành công!");
 
       // Nếu xóa item cuối cùng của trang và không phải trang đầu
@@ -335,7 +336,7 @@ function Variant() {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-sm font-light text-gray-900">
-                        ${item.price.toLocaleString()}
+                        {item.price.toLocaleString()}đ
                       </td>
                       <td className="px-6 py-4 text-sm">
                         {item.stock ? (

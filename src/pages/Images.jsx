@@ -4,6 +4,7 @@ import UploadImages from "./UploadImages";
 import NotificationModal from "../components/admin/NotificationModal";
 import ConfirmModal from "../components/admin/ConfirmModal";
 import { ImageIcon, Trash2, Search, X, ChevronLeft, ChevronRight, Upload, ArrowLeft } from "lucide-react";
+import { API_BASE_URL } from '../config/api.js';
 
 function Images() {
   const [images, setImages] = useState([]);
@@ -44,7 +45,7 @@ function Images() {
   const fetchImages = useCallback(async () => {
     setLoading(true);
     try {
-      let url = `http://localhost:8080/images/page?page=${page}&size=${pageSize}`;
+      let url = `${API_BASE_URL}/images/page?page=${page}&size=${pageSize}`;
 
       if (searchKeyword.trim()) {
         url += `&keySearch=${encodeURIComponent(searchKeyword.trim())}`;
@@ -101,7 +102,12 @@ function Images() {
   const handleDelete = async () => {
     const { imageId, imageName } = confirmDialog;
     try {
-      await axios.delete(`http://localhost:8080/images/${imageId}`);
+      const token = localStorage.getItem("accessToken");
+      await axios.delete(`${API_BASE_URL}/images/${imageId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
       showNotification("success", "Thành công", `Xóa ảnh "${imageName || imageId}" thành công!`);
 
       if (images.length === 1 && page > 0) {
@@ -347,7 +353,7 @@ function Images() {
                               src={
                                 (image.imgUrl || image.url)?.startsWith('http')
                                   ? (image.imgUrl || image.url)
-                                  : `http://localhost:8080${image.imgUrl || image.url}`
+                                  : `${API_BASE_URL}${image.imgUrl || image.url}`
                               }
                               alt={image.name || `Image ${image.id}`}
                               className="w-32 h-20 object-cover border border-gray-200"

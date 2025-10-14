@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { User, MapPin, CreditCard, Package, Calendar } from "lucide-react";
 
+import { API_BASE_URL } from '../config/api';
 const formatCurrency = (amount) => {
   if (amount === null || amount === undefined) return "0";
   return amount.toLocaleString("vi-VN");
@@ -25,7 +26,7 @@ function OrderDetail({ orderId }) {
       setLoading(true);
       try {
         const response = await axios.get(
-          `http://localhost:8080/orders/${orderId}`,
+          `${API_BASE_URL}/orders/${orderId}`,
           getAuthHeaders()
         );
         setOrder(response.data);

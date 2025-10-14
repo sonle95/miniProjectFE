@@ -4,6 +4,7 @@ import NotificationModal from "../components/admin/NotificationModal";
 import ConfirmModal from "../components/admin/ConfirmModal";
 import { Shield, Trash2, Edit, Plus, X, Key } from "lucide-react";
 
+import { API_BASE_URL } from '../config/api';
 function RoleManagement() {
   const [roles, setRoles] = useState([]);
   const [permissions, setPermissions] = useState([]);
@@ -52,7 +53,7 @@ function RoleManagement() {
   const fetchRoles = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await axios.get("http://localhost:8080/roles", getAuthHeaders());
+      const response = await axios.get(`${API_BASE_URL}/roles`, getAuthHeaders());
       setRoles(response.data);
     } catch (error) {
       console.error("Error fetching roles:", error);
@@ -65,7 +66,7 @@ function RoleManagement() {
   // Fetch Permissions
   const fetchPermissions = useCallback(async () => {
     try {
-      const response = await axios.get("http://localhost:8080/permissions", getAuthHeaders());
+      const response = await axios.get(`${API_BASE_URL}/permissions`, getAuthHeaders());
       setPermissions(response.data);
     } catch (error) {
       console.error("Error fetching permissions:", error);
@@ -126,7 +127,7 @@ function RoleManagement() {
       if (editMode) {
         // Update
         await axios.put(
-          `http://localhost:8080/roles/${selectedRole.name}`,
+          `${API_BASE_URL}/roles/${selectedRole.name}`,
           formData,
           getAuthHeaders()
         );
@@ -134,7 +135,7 @@ function RoleManagement() {
       } else {
         // Create
         await axios.post(
-          "http://localhost:8080/roles",
+          `${API_BASE_URL}/roles`,
           formData,
           getAuthHeaders()
         );
@@ -165,7 +166,7 @@ function RoleManagement() {
   const handleDelete = async () => {
     const roleId = confirmDialog.roleId;
     try {
-      await axios.delete(`http://localhost:8080/roles/${roleId}`, getAuthHeaders());
+      await axios.delete(`${API_BASE_URL}/roles/${roleId}`, getAuthHeaders());
       showNotification("success", "Thành công", "Xóa role thành công!");
       fetchRoles();
     } catch (error) {

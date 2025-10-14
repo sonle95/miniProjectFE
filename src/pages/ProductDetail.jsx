@@ -6,6 +6,7 @@ import Header from './HomePage/Header';
 import Footer from './HomePage/Footer';
 import NotificationModal from '../components/admin/NotificationModal';
 import ConfirmModal from '../components/admin/ConfirmModal';
+import { API_BASE_URL } from '../config/api';
 
 function ProductDetail() {
   const params = useParams();
@@ -43,7 +44,7 @@ function ProductDetail() {
 
     const fetchProduct = async () => {
       try {
-        const res = await axios.get(`http://localhost:8080/products/${productId}`);
+        const res = await axios.get(`${API_BASE_URL}/products/${productId}`);
         setProduct(res.data);
       } catch (err) {
         console.error('Error fetching product:', err);
@@ -62,7 +63,7 @@ function ProductDetail() {
       try {
         const token = localStorage.getItem('accessToken');
         if (token) {
-          const res = await axios.get('http://localhost:8080/users/myInfo', {
+          const res = await axios.get(`${API_BASE_URL}/users/myInfo`, {
             headers: { Authorization: `Bearer ${token}` }
           });
           setCurrentUserId(res.data.id);
@@ -85,7 +86,7 @@ function ProductDetail() {
       const token = localStorage.getItem('accessToken');
       console.log('🔄 Fetching reviews for product:', productId);
 
-      const res = await axios.get(`http://localhost:8080/reviews/product/${productId}`, {
+      const res = await axios.get(`${API_BASE_URL}/reviews/product/${productId}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       });
 
@@ -120,7 +121,7 @@ function ProductDetail() {
         // UPDATE existing review
         console.log('✏️ Updating review:', editingReviewId);
         const res = await axios.put(
-          `http://localhost:8080/reviews/${editingReviewId}`,
+          `${API_BASE_URL}/reviews/${editingReviewId}`,
           { rating, comment: reviewText },
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -135,7 +136,7 @@ function ProductDetail() {
         const variantId = selectedVariant?.id || product?.productVariants?.[0]?.id;
         console.log('➕ Creating new review with variantId:', variantId);
         const res = await axios.post(
-          'http://localhost:8080/reviews',
+          `${API_BASE_URL}/reviews`,
           {
             rating,
             comment: reviewText,
@@ -182,7 +183,7 @@ function ProductDetail() {
 
     try {
       const token = localStorage.getItem('accessToken');
-      await axios.delete(`http://localhost:8080/reviews/${reviewId}`, {
+      await axios.delete(`${API_BASE_URL}/reviews/${reviewId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setNotification({
@@ -226,9 +227,27 @@ function ProductDetail() {
       });
       return;
     }
+    // Check if selected variant is out of stock
+    if ((selectedVariant.stock?.quantity ?? 0) === 0) {
+      setNotification({
+        show: true,
+        message: 'Sản phẩm này đã hết hàng!',
+        type: 'error'
+      });
+      return;
+    }
+    // Check if quantity exceeds stock
+    if (quantity > (selectedVariant.stock?.quantity ?? 0)) {
+      setNotification({
+        show: true,
+        message: `Chỉ còn ${selectedVariant.stock?.quantity} sản phẩm trong kho!`,
+        type: 'error'
+      });
+      return;
+    }
     try {
       await axios.post(
-        `http://localhost:8080/carts/add`,
+        `${API_BASE_URL}/carts/add`,
         {
           productVariantId: selectedVariant.id,
           quantity,
@@ -265,9 +284,27 @@ function ProductDetail() {
       });
       return;
     }
+    // Check if selected variant is out of stock
+    if ((selectedVariant.stock?.quantity ?? 0) === 0) {
+      setNotification({
+        show: true,
+        message: 'Sản phẩm này đã hết hàng!',
+        type: 'error'
+      });
+      return;
+    }
+    // Check if quantity exceeds stock
+    if (quantity > (selectedVariant.stock?.quantity ?? 0)) {
+      setNotification({
+        show: true,
+        message: `Chỉ còn ${selectedVariant.stock?.quantity} sản phẩm trong kho!`,
+        type: 'error'
+      });
+      return;
+    }
     try {
       await axios.post(
-        `http://localhost:8080/carts/add`,
+        `${API_BASE_URL}/carts/add`,
         {
           productVariantId: selectedVariant.id,
           quantity,
@@ -330,17 +367,42 @@ function ProductDetail() {
   } = product;
 
   const uniqueColors = [...new Map(productVariants.map(v => [v.color?.id ?? v.color, v.color])).values()];
+
+  // Check if a color is out of stock (all variants of that color have quantity = 0)
+  const isColorOutOfStock = (color) => {
+    const variantsOfColor = productVariants.filter(
+      v => (v.color?.id ?? v.color) === (color?.id ?? color)
+    );
+    return variantsOfColor.length > 0 && variantsOfColor.every(v => (v.stock?.quantity ?? 0) === 0);
+  };
+
   const availableSizes = selectedColor
-    ? productVariants.filter(v => (v.color?.id ?? v.color) === (selectedColor?.id ?? selectedColor)).map(v => v.size)
+    ? productVariants.filter(v => (v.color?.id ?? v.color) === (selectedColor?.id ?? selectedColor))
     : [];
 
+  // Check if a specific size of the selected color is out of stock
+  const isSizeOutOfStock = (size) => {
+    const variant = productVariants.find(
+      v => (v.color?.id ?? v.color) === (selectedColor?.id ?? selectedColor) && v.size === size
+    );
+    return variant && (variant.stock?.quantity ?? 0) === 0;
+  };
+
   const handleSelectColor = (color) => {
+    // Don't allow selecting out of stock colors
+    if (isColorOutOfStock(color)) {
+      return;
+    }
     setSelectedColor(color);
     setSelectedSize(null);
     setSelectedVariant(null);
   };
 
   const handleSelectSize = (size) => {
+    // Don't allow selecting out of stock sizes
+    if (isSizeOutOfStock(size)) {
+      return;
+    }
     setSelectedSize(size);
     const variant = productVariants.find(
       v => (v.color?.id ?? v.color) === (selectedColor?.id ?? selectedColor) && v.size === size
@@ -377,7 +439,7 @@ function ProductDetail() {
                 urls.map((url, index) => (
                   <div key={index} className="aspect-[3/4] overflow-hidden bg-gray-100">
                     <img
-                      src={url.startsWith('http') ? url : `http://localhost:8080${url}`}
+                      src={url.startsWith('http') ? url : `${API_BASE_URL}${url}`}
                       alt={`${name} ${index + 1}`}
                       className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
                     />
@@ -404,46 +466,89 @@ function ProductDetail() {
               {/* Color Selection */}
               <div className="border-t border-gray-200 pt-8">
                 <h3 className="text-xs font-light uppercase tracking-wider mb-4">Màu sắc</h3>
-                <div className="flex gap-3">
-                  {uniqueColors.length > 0 ? uniqueColors.map((color, i) => (
-                    <button
-                      key={i}
-                      onClick={() => handleSelectColor(color)}
-                      className={`w-10 h-10 border transition-all ${
-                        (selectedColor?.id ?? selectedColor) === (color?.id ?? color)
-                          ? 'border-black scale-110'
-                          : 'border-gray-300 hover:border-gray-400'
-                      }`}
-                      style={{ backgroundColor: color.hexCode ?? color }}
-                      title={color.name ?? color}
-                      aria-label={`Select color ${color.name ?? color}`}
-                    />
-                  )) : <span className="text-sm text-gray-500 font-light">Không có màu</span>}
+                <div className="flex flex-wrap gap-3">
+                  {uniqueColors.length > 0 ? uniqueColors.map((color, i) => {
+                    const outOfStock = isColorOutOfStock(color);
+                    return (
+                      <div key={i} className="flex flex-col items-center gap-1">
+                        <button
+                          onClick={() => handleSelectColor(color)}
+                          disabled={outOfStock}
+                          className={`w-10 h-10 border transition-all relative ${
+                            outOfStock
+                              ? 'opacity-40 cursor-not-allowed border-gray-300'
+                              : (selectedColor?.id ?? selectedColor) === (color?.id ?? color)
+                              ? 'border-black scale-110'
+                              : 'border-gray-300 hover:border-gray-400'
+                          }`}
+                          style={{ backgroundColor: color.hexCode ?? color }}
+                          title={outOfStock ? 'Hết hàng' : (color.name ?? color)}
+                          aria-label={`Select color ${color.name ?? color}`}
+                        >
+                          {outOfStock && (
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <div className="w-full h-px bg-gray-600 rotate-45"></div>
+                            </div>
+                          )}
+                        </button>
+                        {outOfStock && (
+                          <span className="text-[10px] text-red-600 font-light text-center whitespace-nowrap">
+                            Hết hàng
+                          </span>
+                        )}
+                      </div>
+                    );
+                  }) : <span className="text-sm text-gray-500 font-light">Không có màu</span>}
                 </div>
+                {selectedColor && isColorOutOfStock(selectedColor) && (
+                  <p className="mt-3 text-xs text-red-600 font-light">
+                    Hết hàng, vui lòng chọn màu khác
+                  </p>
+                )}
               </div>
 
               {/* Size Selection */}
               <div className="border-t border-gray-200 pt-8">
                 <h3 className="text-xs font-light uppercase tracking-wider mb-4">Kích thước</h3>
-                <div className="flex gap-2">
-                  {availableSizes.length > 0 ? availableSizes.map((size, i) => (
-                    <button
-                      key={i}
-                      onClick={() => handleSelectSize(size)}
-                      className={`min-w-[3rem] h-12 px-4 border text-xs font-light uppercase tracking-wider transition-colors ${
-                        selectedSize === size
-                          ? 'bg-black text-white border-black'
-                          : 'border-gray-300 hover:border-black'
-                      }`}
-                    >
-                      {size}
-                    </button>
-                  )) : <span className="text-sm text-gray-500 font-light">Chọn màu để hiển thị size</span>}
+                <div className="flex flex-wrap gap-2">
+                  {availableSizes.length > 0 ? availableSizes.map((variant, i) => {
+                    const size = variant.size;
+                    const outOfStock = isSizeOutOfStock(size);
+                    return (
+                      <button
+                        key={i}
+                        onClick={() => handleSelectSize(size)}
+                        disabled={outOfStock}
+                        className={`min-w-[3rem] h-12 px-4 border text-xs font-light uppercase tracking-wider transition-colors relative ${
+                          outOfStock
+                            ? 'opacity-40 cursor-not-allowed border-gray-300 text-gray-400'
+                            : selectedSize === size
+                            ? 'bg-black text-white border-black'
+                            : 'border-gray-300 hover:border-black'
+                        }`}
+                        title={outOfStock ? 'Hết hàng' : size}
+                      >
+                        {size}
+                        {outOfStock && (
+                          <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[9px] text-red-600 whitespace-nowrap">
+                            Hết hàng
+                          </span>
+                        )}
+                      </button>
+                    );
+                  }) : <span className="text-sm text-gray-500 font-light">Chọn màu để hiển thị size</span>}
                 </div>
               </div>
 
               {/* Quantity & Add to Cart */}
               <div className="border-t border-gray-200 pt-8">
+                {selectedVariant && (
+                  <div className="mb-4">
+                    <p className="text-xs text-gray-600 font-light">
+                      Còn lại: <span className="font-medium text-black">{selectedVariant.stock?.quantity ?? 0}</span> sản phẩm
+                    </p>
+                  </div>
+                )}
                 <div className="flex gap-4 mb-4">
                   <div className="border border-gray-300 flex items-center">
                     <button
@@ -455,12 +560,20 @@ function ProductDetail() {
                     <input
                       type="number"
                       min="1"
+                      max={selectedVariant ? (selectedVariant.stock?.quantity ?? 999) : 999}
                       value={quantity}
-                      onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                      onChange={(e) => {
+                        const val = parseInt(e.target.value) || 1;
+                        const maxQty = selectedVariant ? (selectedVariant.stock?.quantity ?? 999) : 999;
+                        setQuantity(Math.max(1, Math.min(val, maxQty)));
+                      }}
                       className="w-16 h-12 text-center border-l border-r border-gray-300 focus:outline-none text-sm font-light"
                     />
                     <button
-                      onClick={() => setQuantity(quantity + 1)}
+                      onClick={() => {
+                        const maxQty = selectedVariant ? (selectedVariant.stock?.quantity ?? 999) : 999;
+                        setQuantity(Math.min(quantity + 1, maxQty));
+                      }}
                       className="w-12 h-12 flex items-center justify-center hover:bg-gray-100 transition-colors"
                     >
                       <span className="text-lg">+</span>

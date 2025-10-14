@@ -3,6 +3,7 @@ import axios from "axios";
 import AdminModal from "./AdminModal";
 import { Package, DollarSign, Hash, Layers, Tag, FileText, Image as ImageIcon } from "lucide-react";
 
+import { API_BASE_URL } from '../../config/api';
 /**
  * ProductDetailModal Component
  * Hiển thị toàn bộ thông tin chi tiết của sản phẩm
@@ -36,7 +37,7 @@ function ProductDetailModal({ isOpen, onClose, productId }) {
     setLoading(true);
     setError(null);
     try {
-      const res = await axios.get(`http://localhost:8080/products/${productId}`, getAuthHeaders());
+      const res = await axios.get(`${API_BASE_URL}/products/${productId}`, getAuthHeaders());
       console.log("Product data:", res.data); // Debug log
       setProduct(res.data);
     } catch (err) {
@@ -53,7 +54,7 @@ function ProductDetailModal({ isOpen, onClose, productId }) {
     // If URL already starts with http, return as is
     if (url.startsWith('http')) return url;
     // Otherwise, prepend base URL
-    return `http://localhost:8080${url}`;
+    return `${API_BASE_URL}${url}`;
   };
 
   const InfoRow = ({ icon: Icon, label, value, fullWidth = false }) => (

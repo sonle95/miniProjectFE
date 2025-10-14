@@ -1,6 +1,7 @@
 import axios from "axios"
 import { useState } from "react"
 import { useNavigate, Link } from "react-router-dom"
+import { API_BASE_URL } from '../config/api'
 
 function Register(){
     const [form, setForm] = useState({
@@ -24,19 +25,52 @@ function Register(){
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        if (form.password !== form.confirmPassword) {
-          setMessage ( { text:"Mật khẩu không khớp. Vui lòng thử lại", type: "error" });
+
+        // Frontend validation
+        if (form.username.length < 3) {
+          setMessage({ text: "Tên đăng nhập phải có ít nhất 3 ký tự!", type: "error" });
           return;
         }
-        try {
-          const response = await axios.post("http://localhost:8080/auth/register", form)
 
-          setMessage({ text: "Đăng ký thành công!", type: "success" })
+        if (form.password.length < 8) {
+          setMessage({ text: "Mật khẩu phải có ít nhất 8 ký tự!", type: "error" });
+          return;
+        }
+
+        if (form.password !== form.confirmPassword) {
+          setMessage({ text: "Mật khẩu không khớp. Vui lòng thử lại", type: "error" });
+          return;
+        }
+
+        try {
+          const response = await axios.post(`${API_BASE_URL}/auth/register`, form)
+
+          setMessage({ text: "Đăng ký thành công! Đang chuyển đến trang đăng nhập...", type: "success" })
           console.log("Kết quả:", response.data)
           setTimeout(() => navigate("/login"), 1500)
         } catch (error) {
-          setMessage({ text: "Đăng ký thất bại!", type: "error" })
           console.error("Lỗi:", error.response ? error.response.data : error.message)
+
+          // Handle specific error codes
+          const errorCode = error.response?.data?.code;
+          const errorMessage = error.response?.data?.message;
+
+          if (errorCode === 1001) {
+            setMessage({ text: "Tên đăng nhập đã tồn tại! Vui lòng chọn tên khác.", type: "error" });
+          } else if (errorCode === 1039) {
+            setMessage({ text: "Email đã được sử dụng! Vui lòng dùng email khác.", type: "error" });
+          } else if (errorCode === 1004) {
+            setMessage({ text: "Mật khẩu phải có ít nhất 8 ký tự!", type: "error" });
+          } else if (errorCode === 1049) {
+            setMessage({ text: "Mật khẩu và xác nhận mật khẩu không khớp!", type: "error" });
+          } else if (errorCode === 1003) {
+            setMessage({ text: "Tên đăng nhập phải có ít nhất 8 ký tự!", type: "error" });
+          } else {
+            setMessage({
+              text: errorMessage || "Đăng ký thất bại! Vui lòng kiểm tra lại thông tin.",
+              type: "error"
+            });
+          }
         }
       }
 
@@ -158,6 +192,9 @@ function Register(){
                   required
                   className="w-full h-12 px-4 border border-gray-300 focus:outline-none focus:border-black transition-colors text-sm font-light"
                 />
+                <p className="mt-1 text-xs font-light text-gray-400">
+                  Mật khẩu phải có ít nhất 8 ký tự
+                </p>
               </div>
 
               <div>
@@ -217,11 +254,13 @@ function Register(){
 
             {/* Message */}
             {message.text && (
-              <p className={`mt-6 text-center text-xs font-light ${
-                message.type === "success" ? "text-black" : "text-gray-600"
+              <div className={`mt-6 p-4 border text-center text-xs font-light ${
+                message.type === "success"
+                  ? "bg-green-50 border-green-200 text-green-800"
+                  : "bg-red-50 border-red-200 text-red-800"
               }`}>
                 {message.text}
-              </p>
+              </div>
             )}
 
             <div className="mt-8 pt-8 border-t border-gray-200 text-center">

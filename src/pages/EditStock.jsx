@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useEffect, useState, useCallback } from "react";
 
+import { API_BASE_URL } from '../config/api';
 function EditStock({ stockId, onClose, onSuccess }) {
   // Nếu không có ID thì không hiển thị form
   if (!stockId) return null;
@@ -30,14 +31,14 @@ function EditStock({ stockId, onClose, onSuccess }) {
       try {
         // 1. Fetch Variants
         const variantsRes = await axios.get(
-          "http://localhost:8080/variants",
+          `${API_BASE_URL}/variants`,
           getAuthHeaders()
         );
         setVariants(variantsRes.data);
 
         // 2. Fetch Stock Data
         const stockRes = await axios.get(
-          `http://localhost:8080/stocks/${stockId}`,
+          `${API_BASE_URL}/stocks/${stockId}`,
           getAuthHeaders()
         );
         setForm({
@@ -72,7 +73,7 @@ function EditStock({ stockId, onClose, onSuccess }) {
 
     try {
       await axios.put(
-        `http://localhost:8080/stocks/${stockId}`,
+        `${API_BASE_URL}/stocks/${stockId}`,
         payload,
         getAuthHeaders()
       );

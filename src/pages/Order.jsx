@@ -5,7 +5,7 @@ import ConfirmModal from "../components/admin/ConfirmModal";
 import OrderDetail from "./OrderDetail";
 import { Edit2, Trash2, ChevronLeft, ChevronRight, ShoppingBag, Eye, X } from "lucide-react";
 
-const API_BASE_URL = "http://localhost:8080/orders";
+import { API_BASE_URL } from '../config/api';
 
 const ORDER_STATUSES = [
   "PENDING",
@@ -75,7 +75,7 @@ function Order() {
     setLoading(true);
     try {
       const res = await axios.get(
-        `${API_BASE_URL}/page?page=${page}&size=${pageSize}&sortDir=${sortDir}`,
+        `${API_BASE_URL}/orders/page?page=${page}&size=${pageSize}&sortDir=${sortDir}`,
         getAuthHeaders()
       );
 
@@ -116,7 +116,7 @@ function Order() {
   const handlingDelete = async () => {
     const id = confirmDialog.orderId;
     try {
-      await axios.delete(`${API_BASE_URL}/${id}`, getAuthHeaders());
+      await axios.delete(`${API_BASE_URL}/orders/${id}`, getAuthHeaders());
       showNotification("success", "Thành công", "Xóa đơn hàng thành công!");
 
       // Nếu xóa item cuối cùng của trang và không phải trang đầu
@@ -161,14 +161,14 @@ function Order() {
     try {
       // Update order status
       await axios.put(
-        `${API_BASE_URL}/${currentOrder.id}/status`,
+        `${API_BASE_URL}/orders/${currentOrder.id}/status`,
         { newStatus },
         getAuthHeaders()
       );
 
       // Update payment status
       await axios.put(
-        `${API_BASE_URL}/${currentOrder.id}/payment-status`,
+        `${API_BASE_URL}/orders/${currentOrder.id}/payment-status`,
         { paymentStatus: newPaymentStatus },
         getAuthHeaders()
       );

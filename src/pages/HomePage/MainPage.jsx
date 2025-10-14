@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import Header from './Header';
 
 
+import { API_BASE_URL } from '../../config/api';
 function MainPage() {
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
@@ -19,7 +20,7 @@ function MainPage() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await axios.get("http://localhost:8080/categories");
+        const res = await axios.get(`${API_BASE_URL}/categories`);
         setCategories(res.data);
       } catch (err) {
         console.error("Error fetching categories:", err);
@@ -30,7 +31,7 @@ function MainPage() {
 
   const fetchProductsByCategory = async (categoryName) => {
     try {
-      const res = await axios.get(`http://localhost:8080/products/category/${categoryName}`);
+      const res = await axios.get(`${API_BASE_URL}/products/category/${categoryName}`);
       setProducts(res.data);
     } catch (err) {
       console.error("Error fetching products:", err);
